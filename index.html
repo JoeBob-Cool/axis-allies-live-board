@@ -27,7 +27,7 @@ main{flex:1;display:flex;min-height:0}
 #svg path.w{fill:var(--sea);stroke:#6a8c9a;stroke-width:1}
 #svg path:hover{filter:brightness(1.07)}
 #svg path.last{stroke:#ff7a00;stroke-width:4;stroke-dasharray:7 4}#svg path.near{stroke:#fff;stroke-width:3}#svg path.fight{stroke:#d01b0c;stroke-width:4}#svg path.sel{stroke:#ffd21f;stroke-width:5}
-#lab{pointer-events:none}#uni text,#uni image{pointer-events:none}#uni rect{fill:transparent;cursor:grab}#uni rect.pk{fill:#ffd21f99}#svg path.can{stroke:#12a150;stroke-width:5}#gh{position:fixed;z-index:9;pointer-events:none;background:#ffd21f;border-radius:8px;padding:2px 9px 2px 3px;display:flex;align-items:center;gap:4px;font-weight:700;box-shadow:0 3px 10px #0006}#gh[hidden]{display:none}#lab text{font:600 15px "Saira Semi Condensed",Arial,sans-serif;fill:#16201e;stroke:#ffffffb0;stroke-width:3;paint-order:stroke;text-anchor:middle}#lab .s{font-size:17px;fill:#47697a}
+#arr{pointer-events:none;opacity:.58}#arr path{fill:none;stroke-linecap:round;stroke-width:var(--w);vector-effect:none!important}#arr .c{stroke:#d3190a}#arr .n{stroke:#1557d6}#arr polygon.c{fill:#d3190a;stroke:none}#arr polygon.n{fill:#1557d6;stroke:none}#svg #arr path{cursor:auto}#uni rect.gl{pointer-events:none;opacity:.5;stroke:#fff;stroke-width:2.5}#uni rect.gl.c{fill:#ff3b26}#uni rect.gl.n{fill:#2f7bff}#uni rect.gl.p{fill:#18c45e}#key{position:absolute;right:10px;bottom:62px;background:#ffffffd9;border-radius:6px;padding:4px 10px;font-size:14px;display:flex;gap:10px;pointer-events:none}#key[hidden]{display:none}#key i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}#lab{pointer-events:none}#uni text,#uni image{pointer-events:none}#uni rect{fill:transparent;cursor:grab}#uni rect.pk{fill:#ffd21f99}#svg path.can{stroke:#12a150;stroke-width:5}#gh{position:fixed;z-index:9;pointer-events:none;background:#ffd21f;border-radius:8px;padding:2px 9px 2px 3px;display:flex;align-items:center;gap:4px;font-weight:700;box-shadow:0 3px 10px #0006}#gh[hidden]{display:none}#lab text{font:600 15px "Saira Semi Condensed",Arial,sans-serif;fill:#16201e;stroke:#ffffffb0;stroke-width:3;paint-order:stroke;text-anchor:middle}#lab .s{font-size:17px;fill:#47697a}
 #uni text{font:700 21px "Saira Semi Condensed",Arial,sans-serif;fill:#111;stroke:#fff;stroke-width:4;paint-order:stroke;text-anchor:end}
 #last{position:absolute;right:10px;top:10px;max-width:46%;background:#fff;border:0;border-left:0;box-shadow:0 1px 5px #0004;text-align:left;font-size:15px;min-height:40px}#last[hidden]{display:none}#zoom{position:absolute;left:10px;bottom:10px;display:flex;gap:5px;flex-wrap:wrap}
 #find{position:absolute;left:10px;top:10px;width:200px;height:40px;border:1px solid #6a8c9a;border-radius:5px;padding:0 10px;background:#fff}
@@ -55,7 +55,7 @@ dialog{border:0;border-radius:9px;padding:22px;max-width:470px;width:calc(100% -
 dialog .big{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 14px}dialog .big b{font-size:19px;display:block}
 @media(min-width:821px){header::after{content:'';flex-basis:100%;order:3}#ph{order:4}#next{order:5}#undo{order:6}#iv2{order:7}}#ph .dn{color:#8fa79d}
 #tabs,#dest,#qk{display:none}
-@media(max-width:820px){
+@media(max-width:820px){#key{top:auto;bottom:54px;right:auto;left:10px;font-size:13px}#zoom{right:0;flex-wrap:nowrap!important;overflow-x:auto;padding-right:10px}#zoom button{flex:none}#find{width:44%!important}
 header{padding:max(6px,env(safe-area-inset-top)) 10px 6px;gap:5px 8px}#pow{order:5;width:100%;overflow-x:auto}#pow span{flex:1;text-align:center;padding:2px 4px;font-size:14px}
 #ph button:not(.on){display:none}#ph button.on{pointer-events:none}#vc{margin:0;order:6;font-size:14px;flex:1}#sv{order:7;font-size:13px}
 main{flex-direction:column}#map,aside,aside section{display:none}
@@ -71,10 +71,10 @@ aside{width:auto;border:0;flex:1}#ban{display:none}
 #qp{display:flex;gap:4px;overflow-x:auto;margin-top:8px}#qp button{flex:none;color:#111;padding:4px 10px}#qp .on{outline:3px solid var(--ink);outline-offset:-3px;font-weight:700}}
 </style></head><body>
 <header><strong id="rd"></strong><div id="pow"></div><div id="ph"></div><button class="go" id="next"></button><button id="undo">Undo</button><span id="vc"></span><span id="sv" role="status">Loading</span><button id="iv2">Players</button></header>
-<main><div id="map"><svg id="svg" aria-label="World map"><g id="ter"></g><g id="uni"></g><g id="lab"></g></svg>
+<main><div id="map"><svg id="svg" aria-label="World map"><g id="ter"></g><g id="uni"></g><g id="arr"></g><g id="lab"></g></svg>
 <input id="find" list="tl" placeholder="Find a territory" aria-label="Find a territory" autocomplete="off"><datalist id="tl"></datalist>
 <button id="last" hidden></button><div id="ban" hidden><span id="bt"></span><button id="bx">Cancel</button></div>
-<div id="zoom"><button data-z="1.35" aria-label="Zoom in">+</button><button data-z=".74" aria-label="Zoom out">−</button><button data-v="0,0,3773,1830">World</button><button data-v="750,60,1000,700">Europe</button><button data-v="800,600,1000,950">Africa</button><button data-v="1900,250,1150,1150">Asia</button><button data-v="2400,300,1300,1400">Pacific</button><button data-v="0,50,1000,900">Atlantic</button><button id="fo"></button><button class="fm"></button></div></div>
+<div id="key" hidden><span><i style="background:#d3190a"></i>Combat</span><span><i style="background:#1557d6"></i>Noncombat</span><span><i style="background:#18c45e"></i>New</span></div><div id="zoom"><button data-z="1.35" aria-label="Zoom in">+</button><button data-z=".74" aria-label="Zoom out">−</button><button data-v="0,0,3773,1830">World</button><button data-v="750,60,1000,700">Europe</button><button data-v="800,600,1000,950">Africa</button><button data-v="1900,250,1150,1150">Asia</button><button data-v="2400,300,1300,1400">Pacific</button><button data-v="0,50,1000,900">Atlantic</button><button id="fo"></button><button id="ao"></button><button class="fm"></button></div></div>
 <aside><section id="qk"></section><section id="tu"></section><section id="ts"></section>
 <section class="mr"><h2>Money and income</h2><div id="mo"></div></section>
 <section class="mr"><h2>Dice roller</h2><div id="dr" style="margin-top:6px"></div></section>
@@ -88,9 +88,9 @@ aside{width:auto;border:0;flex:1}#ban{display:none}
 <dialog id="no"><h2 id="nh"></h2><p id="nm"></p><div class="row"><button class="go" id="nn">OK</button><button id="ny"></button></div></dialog>
 <dialog id="bb"><div id="bi"></div></dialog><dialog id="hm"><h2 id="ht"></h2><div class="dst" id="hb" style="margin-top:14px"></div><button id="hx">Cancel</button></dialog><dialog id="dlg"><h2>Start a game</h2><p class="dim">This replaces the current board for everyone. Players keep their countries. Copy a backup first if you want to keep this game.</p><button class="big" data-s="1941"><b>Spring 1941</b>Germany goes first. Axis hold 6 victory cities, Allies 12.</button><button class="big" data-s="1942"><b>Spring 1942</b>Japan goes first. Axis hold 8 victory cities, Allies 10.</button><button id="dc">Cancel</button></dialog>
 <dialog id="rd2"><h2>Restore a backup</h2><p class="dim">Paste the text from Copy backup. This replaces the current board.</p><textarea id="rt" aria-label="Backup text"></textarea><p id="re" role="alert"></p><div class="row"><button class="go" id="ro">Restore</button><button id="rc">Cancel</button></div></dialog>
-<script src="config.js?v=7"></script>
-<script src="cloud.js?v=7"></script>
-<script src="map.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="cloud.js?v=8"></script>
+<script src="map.js?v=8"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JSON.stringify,cl=o=>JSON.parse(J(o));
@@ -221,6 +221,15 @@ const aaHit=(t,sd)=>PK.some(p=>side(p)===sd&&S.u[t]?.[p]?.aaGun&&tc(p,'rad'))?2:
 const idle=t=>TT().raid[t]&&!num(t,side(cur()),1,FIGHT),fightsNow=()=>TK.filter(t=>foes(t)&&!idle(t));
 // shore bombardment: one shot per ship, one ship per unit landed, and never after a sea battle in that zone
 const guns=t=>{const y=TT(),c=cur(),o=[];for(const z in y.land?.[t]||{}){if(y.sb?.[z]||foes(z))continue;let n=y.land[t][z]-(y.shot?.[t]?.[z]||0);for(const k of['battleship','cruiser']){const q=Math.min(n,(S.u[z]?.[c]?.[k]||0)-(y.ship?.[z]?.[k]||0));for(let i=0;i<q;i++)o.push([z,k]);n-=Math.max(0,q)}}return o};
+// what moved: kept until the next country makes its first move
+const AR=()=>{if(S.ar?.k!==tkey())S.ar={k:tkey(),l:[],n:[]};return S.ar};
+const trail=(a,b,p,ks)=>{if(p!==cur()&&!(p==='C'&&cur()==='A'))return;const f=S.phase===1||S.phase===2?'c':'n',l=AR().l,o=l.find(x=>x.a===a&&x.b===b&&x.p===p&&x.f===f);if(o)o.ks=[...new Set([...o.ks,...ks])];else l.push({a,b,p,f,ks})};
+const fresh1=(t,p,ks)=>{const n=AR().n;for(const k of ks)if(!n.some(x=>x[0]===t&&x[1]===p&&x[2]===k))n.push([t,p,k])};
+const glow=()=>{const g={};if(!showAr||!S.ar)return g;for(const x of S.ar.l||[])for(const k of x.ks)g[x.b+x.p+k]=x.f==='c'?'c':'n';for(const[t,p,k]of S.ar.n||[])g[t+p+k]='p';return g};
+let showAr=true;try{showAr=localStorage.getItem('aa-arrows')!=='0'}catch{}
+function arrows(){const L=showAr&&S?.ar?.l||[];$('key').hidden=!showAr||!(L.length||S?.ar?.n?.length);const w=Math.max(3.2,Math.min(9,vb.w/300)),H=w*2.9;$('arr').style.setProperty('--w',w);
+ const one=(x1,y1,x2,y2,f)=>{const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);if(d<8)return'';const b=Math.min(34,d*.16),mx=(x1+x2)/2-dy/d*b,my=(y1+y2)/2+dx/d*b,ax=x2-mx,ay=y2-my,q=Math.hypot(ax,ay),u=ax/q,v=ay/q,c=Math.min(12,d*.12),ex=x2-u*c,ey=y2-v*c,bx=ex-u*H,by=ey-v*H;return`<path class="${f}" d="M${x1} ${y1}Q${mx} ${my} ${bx} ${by}"/><polygon class="${f}" points="${ex},${ey} ${bx-v*H*.55},${by+u*H*.55} ${bx+v*H*.55},${by-u*H*.55}"/>`};
+ $('arr').innerHTML=L.map(o=>{if(!T[o.a]||!T[o.b])return'';const[x1,y1]=T[o.a].c,[x2,y2]=T[o.b].c,f=o.f==='c'?'c':'n',W=3773;if(x2-x1>W/2)return one(x1,y1,x2-W,y2,f)+one(x1+W,y1,x2,y2,f);if(x1-x2>W/2)return one(x1,y1,x2+W,y2,f)+one(x1-W,y1,x2,y2,f);return one(x1,y1,x2,y2,f)}).join('')}
 // a paratrooper's bomber has to stop in the first hostile territory
 const jump=(src,p)=>{const sd=side(p),m=mvOf(p,'bomber'),R={[src]:1};let q=[src];for(let d=1;d<=m;d++){const n=[];for(const a of q)for(const b of T[a].a)if(!R[b]&&!T[b].x){R[b]=1;if(T[b].w||friend(b,sd))n.push(b)}q=n}return R};
 function techUI(c){if(!techOn())return'';const n=S.rs?.[c]||0,y=TT(),b=S.brk?.[c],own=S.tech?.[c]||[],w=TK.filter(t=>S.own[t]===c&&dmg(t));let h='';
@@ -263,7 +272,7 @@ $('tl').innerHTML=TK.filter(t=>!T[t].x).map(t=>`<option value="${nm(t)}">`).join
 const path={};for(const e of $('ter').children)path[e.dataset.t]=e;
 $('lab').innerHTML=TK.filter(t=>!T[t].x).map(t=>{const q=T[t];if(q.w)return`<text class="s" x="${q.c[0]}" y="${q.c[1]+6}">${parseInt(t)}</text>`;return`<text x="${q.c[0]}" y="${q.c[1]-24}">${t}${q.v?' '+q.v:''}${q.vc?' ★':''}</text>`}).join('');
 let NR=new Set(),vb={x:0,y:0,w:3773,h:1830};
-const setV=()=>{const r=$('map').getBoundingClientRect();if(!r.width)return;vb.h=vb.w*r.height/r.width;vb.x=Math.max(-vb.w/2,Math.min(3773-vb.w/2,vb.x));vb.y=Math.max(-vb.h/2,Math.min(1830-vb.h/2,vb.y));$('svg').setAttribute('viewBox',[vb.x,vb.y,vb.w,vb.h].join(' '));$('lab').style.display=vb.w>2600?'none':''};
+const setV=()=>{const r=$('map').getBoundingClientRect();if(!r.width)return;vb.h=vb.w*r.height/r.width;vb.x=Math.max(-vb.w/2,Math.min(3773-vb.w/2,vb.x));vb.y=Math.max(-vb.h/2,Math.min(1830-vb.h/2,vb.y));$('svg').setAttribute('viewBox',[vb.x,vb.y,vb.w,vb.h].join(' '));$('lab').style.display=vb.w>2600?'none':'';arrows()};
 let pf=null;const fit=(x,y,w,h)=>{const r=$('map').getBoundingClientRect(),a=r.width/r.height;if(!r.width){pf=[x,y,w,h];return}vb.w=Math.max(w,h*a);vb.x=x+w/2-vb.w/2;vb.y=y+h/2-vb.w/a/2;setV()};
 const zoom=(k,cx,cy)=>{const r=$('map').getBoundingClientRect();cx??=r.width/2;cy??=r.height/2;const s=vb.w/r.width,X=vb.x+cx*s,Y=vb.y+cy*s;vb.w=Math.max(260,Math.min(5200,vb.w/k));const n=vb.w/r.width;vb.x=X-cx*n;vb.y=Y-cy*n;setV()};
 const ro=new ResizeObserver(()=>{if(pf&&$('map').clientWidth){const q=pf;pf=null;fit(...q)}else setV()});ro.observe($('map'));
@@ -276,6 +285,7 @@ function drop(g,t){if(!t||T[t].x||t===g.t){draw();return}const n=S.u[g.t]?.[g.p]
  const e1=rulesOn()&&check(g.t,g.p,{[g.k]:1},t).err;if(e1){draw();ask("That move isn't allowed",e1,gm()?'Move anyway':'',()=>{fr=true;askN()});return}askN();function askN(){
  $('ht').textContent=`Move how many ${U[g.k][1]} to ${nm(t)}?`;$('hb').innerHTML=Array.from({length:Math.min(n-1,11)},(_,i)=>`<button data-q="${i+1}" style="min-width:52px">${i+1}</button>`).join('')+`<button class="go" data-q="${n}">All ${n}</button>`;
  $('hb').onclick=e=>{const q=e.target.dataset.q;if(q)go(+q)};$('hm').showModal()}}
+const aoT=()=>$('ao').textContent=showAr?'Arrows: on':'Arrows: off';aoT();$('ao').onclick=()=>{showAr=!showAr;try{localStorage.setItem('aa-arrows',showAr?'1':'0')}catch{}aoT();draw()};
 $('hx').onclick=()=>{$('hm').close();draw()};
 addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);const r=$('map').getBoundingClientRect();
  if(pt.size===2){const[a,b]=[...pt.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(g/gap,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);gap=g;return}
@@ -290,14 +300,14 @@ function hit(t){if(!S)return;if(T[t].x){return}
  if(pick&&pick.src!==t){const{src,p,i}=pick;pick=null;move(src,p,i,t);return}
  sel=t;addP=null;draw();if(innerWidth>820)$('ts').scrollIntoView({block:'nearest'})}
 function move(src,p,i,t,force){
- if(src==='@'){commit(`Placed ${say(i)} in ${nm(t)}`,()=>{for(const k in i){chg('@',p,k,-i[k]);chg(t,p,k,i[k])}sel=S.last=t});return}
+ if(src==='@'){commit(`Placed ${say(i)} in ${nm(t)}`,()=>{fresh1(t,p,Object.keys(i));for(const k in i){chg('@',p,k,-i[k]);chg(t,p,k,i[k])}sel=S.last=t});return}
  let R=null;if(rulesOn()&&!force){R=check(src,p,i,t);if(R.err){draw();ask("That move isn't allowed",R.err,gm()?'Move anyway':'',()=>move(src,p,i,t,true));return}i=R.i}
  commit(`${P[p][0]}: ${say(i)}, ${nm(src)} to ${nm(t)}`,()=>{const off=R&&T[src].w&&!T[t].w;if(T[src].w&&!T[t].w&&(S.phase===1||S.phase===2)){const q=Object.keys(i).filter(isL).reduce((a,k)=>a+i[k],0);if(q){const l=((TW().land??={})[t]??={});l[src]=(l[src]||0)+q}}
   for(const k in i){const x=R?.plan.find(y=>y.k===k),us=usedOf(src,p,k),dst=usedOf(t,p,k),mv=[];for(let n=0;n<i[k];n++){let j=x?us.findIndex(x.ok):us.length-1;if(j<0)j=0;const u=us.splice(j,1)[0]||0;mv.push(!x||x.keep?u:x.set??u+x.d)}
    setUsed(src,p,k,us);chg(src,p,k,-i[k]);chg(t,p,k,i[k]);setUsed(t,p,k,[...dst,...mv])}
   if(off&&S.u[src]?.[p]?.transport){S.off??={};S.off[src]=(S.off[src]||0)+count(i);const l=usedOf(src,p,'transport');for(let n=0;n<Math.min(l.length,Math.ceil(S.off[src]/2));n++)l[n]=99;setUsed(src,p,'transport',l)}
   for(const q in R?.ally||{})for(const k in R.ally[q]){chg(src,q,k,-R.ally[q][k]);chg(t,q,k,R.ally[q][k])}
-  for(const z of R?.blitz||[])takeT(z,p);sel=S.last=t})}
+  for(const z of R?.blitz||[])takeT(z,p);trail(src,t,p,Object.keys(i));sel=S.last=t})}
 const goTo=t=>{sel=t;const c=T[t].c;fit(c[0]-350,c[1]-250,700,500);draw()};
 $('find').addEventListener('change',e=>{const v=e.target.value.trim().toLowerCase();if(!v)return;const t=TK.find(t=>!T[t].x&&nm(t).toLowerCase()===v)||TK.find(t=>!T[t].x&&nm(t).toLowerCase().includes(v));if(t){goTo(t);e.target.value=''}});
 $('zoom').onclick=e=>{const d=e.target.dataset;if(d.z)zoom(+d.z);if(d.v)fit(...d.v.split(',').map(Number))};
@@ -307,9 +317,9 @@ function draw(){if(!S)return;LC={};$('ru').hidden=$('ng').hidden=$('rs').hidden=
  const near=pick&&pick.src!=='@'?new Set(rulesOn()?legal(pick.src,pick.p,pick.i):T[pick.src].a):new Set();NR=near;
  const can=new Set(S.phase===4?spots():[]);for(const t of TK){const e=path[t];if(!T[t].w)e.style.fill=T[t].x?'#7d8480':S.own[t]?P[S.own[t]][1]:'#dcd8cc';e.setAttribute('class',(T[t].w?'w ':'')+(near.has(t)&&!T[t].x?'near ':'')+(S.phase===4&&!pick&&S.pool[cur()]&&can.has(t)?'can ':'')+(foes(t)?'fight ':t===S.last?'last ':'')+(t===sel?'sel':''))}
  for(const t of[...can,...TK.filter(foes),S.last,...near,sel])if(t&&path[t]&&!T[t].w)$('ter').append(path[t]);
- let h='';for(const t in S.u){let i=0;const q=T[t].p.length?T[t].p:[[T[t].c[0]-24,T[t].c[1]-24]];for(const p of PK)for(const k of UK){const n=S.u[t][p]?.[k];if(!n)continue;const o=i-q.length,b=i<q.length?q[i]:[q[q.length-1][0]+(o%4+1)*34,q[q.length-1][1]+(o>>2)*30];i++;
-  h+=`<svg x="${b[0]}" y="${b[1]}" width="48" height="48" viewBox="${54*UK.indexOf(k)} ${54*ROW[p]} 54 54"><rect data-t="${t}" data-up="${p}" data-uk="${k}" x="${54*UK.indexOf(k)}" y="${54*ROW[p]}" width="54" height="54" class="${pick&&pick.src===t&&pick.p===p&&pick.i[k]?'pk':''}"/><image href="units.png" width="702" height="378"/></svg>`+(n>1?`<text x="${b[0]+48}" y="${b[1]+46}">${n}</text>`:'')}}
- $('uni').innerHTML=h;
+ const gl=glow();let h='';for(const t in S.u){let i=0;const q=T[t].p.length?T[t].p:[[T[t].c[0]-24,T[t].c[1]-24]];for(const p of PK)for(const k of UK){const n=S.u[t][p]?.[k];if(!n)continue;const o=i-q.length,b=i<q.length?q[i]:[q[q.length-1][0]+(o%4+1)*34,q[q.length-1][1]+(o>>2)*30];i++;
+  h+=`<svg x="${b[0]}" y="${b[1]}" width="48" height="48" viewBox="${54*UK.indexOf(k)} ${54*ROW[p]} 54 54">${gl[t+p+k]?`<rect class="gl ${gl[t+p+k]}" x="${54*UK.indexOf(k)+1}" y="${54*ROW[p]+1}" width="52" height="52" rx="12"/>`:''}<rect data-t="${t}" data-up="${p}" data-uk="${k}" x="${54*UK.indexOf(k)}" y="${54*ROW[p]}" width="54" height="54" class="${pick&&pick.src===t&&pick.p===p&&pick.i[k]?'pk':''}"/><image href="units.png" width="702" height="378"/></svg>`+(n>1?`<text x="${b[0]+48}" y="${b[1]+46}">${n}</text>`:'')}}
+ $('uni').innerHTML=h;arrows();
  const c=cur(),or=SC[S.sc].order;$('rd').textContent=S.sc+', round '+S.round;
  $('pow').innerHTML=or.map((p,i)=>`<span class="${i===S.turn?'on':''}" style="background:${P[p][1]};color:#111">${innerWidth>820?i+1+'. ':''}${P[p][0]}</span>`).join('');
  $('ph').innerHTML=PH.map((x,i)=>`<button data-k="ph${i}" data-ph="${i}" class="${i===S.phase?'on':i<S.phase?'dn':''}">${i<S.phase?'✓':i+1+'.'} ${x}</button>`).join('');
@@ -413,7 +423,7 @@ document.querySelector('aside').addEventListener('click',e=>{const b=e.target.cl
  if(a==='see'){sel=w;bt=w;setTimeout(()=>$('bb').showModal());const q=T[w].c;fit(q[0]-350,q[1]-250,700,500);if(innerWidth<=820)tab('quick');draw();if(innerWidth>820)$('ts').scrollIntoView({block:'nearest'});else top0()}
  if(a==='dst'){T[w].w?ds=w:dl=w;draw()}
  if(a==='put'||a==='putall'){const h=S.pool[p]||{},g={};for(const k of a==='put'?[u]:Object.keys(h)){if(k==='factory')continue;const t=U[k][6]==='s'?ds:(p==='C')===(S.own[dl]==='C')?dl:null;if(t)(g[t]??={})[k]=a==='put'?Math.min(+n,h[k]):h[k]}
-  if(!Object.keys(g).length)return;const ad=Object.values(g).reduce((a,x)=>a+count(x),0),cp=S.own[dl]===p&&p!=='C'?room(dl,p):99,pt=()=>commit('Placed '+Object.entries(g).map(([t,i])=>say(i)+' in '+nm(t)).join('; '),()=>{S.placed??={};for(const t in g)for(const k in g[t]){chg('@',p,k,-g[t][k]);chg(t,p,k,g[t][k]);if(dl&&S.own[dl]===p)S.placed[dl]=(S.placed[dl]||0)+g[t][k];S.last=t}});
+  if(!Object.keys(g).length)return;const ad=Object.values(g).reduce((a,x)=>a+count(x),0),cp=S.own[dl]===p&&p!=='C'?room(dl,p):99,pt=()=>commit('Placed '+Object.entries(g).map(([t,i])=>say(i)+' in '+nm(t)).join('; '),()=>{S.placed??={};for(const t in g)fresh1(t,p,Object.keys(g[t]));for(const t in g)for(const k in g[t]){chg('@',p,k,-g[t][k]);chg(t,p,k,g[t][k]);if(dl&&S.own[dl]===p)S.placed[dl]=(S.placed[dl]||0)+g[t][k];S.last=t}});
   if(rulesOn()&&(S.placed?.[dl]||0)+ad>cp)ask('Over the factory limit',`${nm(dl)} can place ${cp} units a turn, and ${S.placed?.[dl]||0} are already placed. Place fewer, or pick another factory.`,gm()?'Place anyway':'',pt);else if(rulesOn()&&p==='C'&&(S.u[dl]?.C?count(S.u[dl].C):0)>=3)ask('Too many Chinese units','New Chinese infantry can only go where there are fewer than three Chinese units.',gm()?'Place anyway':'',pt);else pt()}
  if(a==='unbuy')commit('',()=>{S.ipc[c]+=cost(c,u);chg('@',c,u,-1)});
  if(a==='mv'||a==='all'){const h=(w==='@'?S.pool:S.u[w])[p][u];if(!pick||pick.src!==w||pick.p!==p)pick={src:w,p,i:{}};const m=pick.i[u]||0;pick.i[u]=a==='all'?h:m>=h?0:m+1;if(!pick.i[u])delete pick.i[u];if(!Object.keys(pick.i).length)pick=null;draw()}
