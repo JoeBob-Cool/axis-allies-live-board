@@ -46,7 +46,7 @@ aside section{padding:12px 14px;border-bottom:1px solid var(--line)}
 .dst{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}.dst button{color:#111;line-height:1.15}.dst button small{display:block;font-size:13px}.dst .on{outline:3px solid #12a150;outline-offset:-1px;font-weight:700}
 .pl{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:5px 0}.shop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}.shop button{padding:2px;font-size:13px;line-height:1.1;display:flex;flex-direction:column;align-items:center;min-height:66px}
 table{width:100%;border-collapse:collapse}td,th{padding:2px 3px;text-align:left;font-size:15px}th{color:var(--dim);font-weight:500}td input{width:66px;height:34px;border:1px solid #aab4b0;border-radius:4px;padding:0 6px}
-#log{list-style:none;margin:6px 0 0;padding:0;font-size:14px;max-height:230px;overflow:auto}#log li{padding:3px 0;border-top:1px solid #e6eae8}
+#log{margin-top:8px;font-size:15px;max-height:440px;overflow:auto}#log h3{font-size:16px;margin:12px 0 5px}#log h3:first-child{margin-top:0}#log details{border-left:6px solid var(--c);background:color-mix(in srgb,var(--c) 20%,#fff);border-radius:4px;margin-bottom:5px}#log summary{padding:7px 9px;display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center}#log summary span{font-weight:500;color:var(--dim);font-size:14px}#log ul{list-style:none;margin:0;padding:0 9px 7px}#log li{padding:4px 0;border-top:1px solid color-mix(in srgb,var(--c) 45%,#fff);line-height:1.3}
 textarea{width:100%;border:1px solid #aab4b0;border-radius:5px;padding:7px;min-height:74px;resize:vertical}
 summary{cursor:pointer;font-weight:600;min-height:32px}
 dialog{border:0;border-radius:9px;padding:22px;max-width:470px;width:calc(100% - 30px);color:var(--ink);background:#fff}dialog::backdrop{background:#101a18bb}
@@ -80,7 +80,7 @@ aside{width:auto;border:0;flex:1}#ban{display:none}
 <section class="mr"><h2>Dice roller</h2><div id="dr" style="margin-top:6px"></div></section>
 <section class="mr" id="tk"></section>
 <section class="mr"><h2>Notes</h2><p class="dim">Damaged battleships, house rules, reminders.</p><textarea id="notes" aria-label="Notes"></textarea></section>
-<section class="mr"><h2>Move log</h2><ol id="log"></ol></section>
+<section class="mr"><h2>Move log</h2><div id="log"></div></section>
 <section class="mr"><div class="row"><button id="iv" class="go">Copy invite</button><button id="ru"></button><button id="ng">New game</button><button id="cp">Copy backup</button><button id="rs">Restore backup</button></div><p class="dim">Map outlines and unit icons come from the open-source TripleA project.</p></section></aside></main><div id="dest"></div><nav id="tabs"><button data-tb="quick">Move</button><button data-tb="map">Map</button><button data-tb="turn">Turn</button><button data-tb="more">Money</button></nav>
 <div id="gh" hidden></div><div id="toast" role="alert" hidden></div><div id="gate"><div class="card"><div id="v-join" hidden><h1>Join the board</h1><p class="dim">Get the game code from your game master.</p><form id="gj"><label>Your name<input id="gn" maxlength="24" autocomplete="nickname"></label><label>Game code<input id="gc" class="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><label id="gxl" hidden>Rejoin key<input id="gx" class="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p id="gm1" class="er" role="alert"></p><button class="go" id="gb">Join game</button></form><button id="g2" class="alt">Start a new game as game master</button></div>
 <div id="v-make" hidden><h1>Start a new game</h1><p class="dim">You'll be the game master. You can assign countries and edit everything.</p><form id="gk"><label>Your name<input id="mn" maxlength="24" autocomplete="nickname"></label><label>Setup<select id="ms"><option value="1941">Spring 1941</option><option value="1942">Spring 1942</option><option value="old" id="mo1" hidden></option></select></label><label>Game code, or type your own<input id="mc" class="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p id="gm2" class="er" role="alert"></p><button class="go" id="mb">Create game</button></form><button id="g1" class="alt">I have a code already</button></div>
@@ -88,9 +88,9 @@ aside{width:auto;border:0;flex:1}#ban{display:none}
 <dialog id="no"><h2 id="nh"></h2><p id="nm"></p><div class="row"><button class="go" id="nn">OK</button><button id="ny"></button></div></dialog>
 <dialog id="bb"><div id="bi"></div></dialog><dialog id="hm"><h2 id="ht"></h2><div class="dst" id="hb" style="margin-top:14px"></div><button id="hx">Cancel</button></dialog><dialog id="dlg"><h2>Start a game</h2><p class="dim">This replaces the current board for everyone. Players keep their countries. Copy a backup first if you want to keep this game.</p><button class="big" data-s="1941"><b>Spring 1941</b>Germany goes first. Axis hold 6 victory cities, Allies 12.</button><button class="big" data-s="1942"><b>Spring 1942</b>Japan goes first. Axis hold 8 victory cities, Allies 10.</button><button id="dc">Cancel</button></dialog>
 <dialog id="rd2"><h2>Restore a backup</h2><p class="dim">Paste the text from Copy backup. This replaces the current board.</p><textarea id="rt" aria-label="Backup text"></textarea><p id="re" role="alert"></p><div class="row"><button class="go" id="ro">Restore</button><button id="rc">Cancel</button></div></dialog>
-<script src="config.js?v=8"></script>
-<script src="cloud.js?v=8"></script>
-<script src="map.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="cloud.js?v=9"></script>
+<script src="map.js?v=9"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JSON.stringify,cl=o=>JSON.parse(J(o));
@@ -253,7 +253,7 @@ const keyHash=(id,k)=>Cloud.address(id+Cloud.clean(k));
 const me=()=>S?.pl?.find(x=>x.id===who.id),gm=()=>!!me()?.gm,owner=p=>S.pl?.find(x=>x.c.includes(p==='C'?'A':p)),mine=p=>!!me()&&owner(p)===me();
 const may=q=>{if(gm())return true;if(!me()||!S.started)return false;if(q==='g')return false;if(q==='a')return me().c.length>0;if(q?.[0]==='p')return mine(q[2])||(!owner(q[2])&&mine(cur()));return mine(cur())};
 const deny=q=>{const c=cur(),o=owner(c);ask("You can't do that right now",q==='g'?'Only a game master can change that.':q==='a'?'You need a country first. Ask the game master to assign you one.':q?.[0]==='p'?`Those units belong to ${P[q[2]][0]}. Its player or a game master can remove them.`:`It's ${P[c][0]}'s turn, played by ${o?o.name:'the game master'}.`,'')};
-function commit(msg,f,q){if(!may(q)){pick=null;draw();deny(q);return false}undo.push(J(S));if(undo.length>80)undo.shift();const r0=S.round,p0=cur();f();if(msg){S.log.unshift({r:r0,p:p0,m:msg});S.log.length=Math.min(S.log.length,250)}stamp();draw();return true}
+function commit(msg,f,q){if(!may(q)){pick=null;draw();deny(q);return false}undo.push(J(S));if(undo.length>80)undo.shift();const r0=S.round,p0=cur();f();if(msg){S.log.unshift({r:r0,p:p0,m:msg});S.log.length=Math.min(S.log.length,600)}stamp();draw();return true}
 let fol=1;try{fol=+(localStorage.getItem('aa-follow')??1)}catch{}const foT=()=>$('fo').textContent=fol?'Following moves':'Follow moves';foT();$('fo').onclick=e=>{e.stopPropagation();fol=fol?0:1;try{localStorage.setItem('aa-follow',fol)}catch{}foT()};
 const keep=n=>{for(const k of['rev','pl','kick','started'])n[k]=S[k];return n};
 function adopt(j){try{const n=JSON.parse(j),ol=S?.last,oh=S?.log?.[0]?.m;if(!SC[n.sc]||!n.own||!n.u)return;S=n;undo=[];local();if(pick&&pick.src!=='@'){for(const k in pick.i){const h=S.u[pick.src]?.[pick.p]?.[k]||0;if(h<pick.i[k])pick=null;if(!pick)break}}else pick=null;$('dlg').close();draw();stat('Saved and synced');if(fol&&S.last&&!pick&&!grab&&(ol!==S.last||oh!==S.log[0]?.m)&&$('map').clientWidth&&T[S.last]){const q=T[S.last].c;fit(q[0]-450,q[1]-320,900,640)}}catch{}}
@@ -330,7 +330,7 @@ function draw(){if(!S)return;LC={};$('ru').hidden=$('ng').hidden=$('rs').hidden=
  terr();turn(c);quick(c);board();lobby();$('dr').innerHTML=roller();techList();
  $('mo').innerHTML=`<table><tr><th>Power</th><th>IPCs in hand</th><th>Income</th></tr>${PK.filter(p=>p!=='C').map(p=>`<tr><td>${tag(p)}</td><td><input type="number" min="0" data-ipc="${p}" data-k="ipc${p}" value="${+S.ipc[p]||0}" ${gm()?'':'disabled'} aria-label="${P[p][0]} IPCs"></td><td>${inc(p)}</td></tr>`).join('')}</table>`;
  if(document.activeElement!==$('notes'))$('notes').value=S.notes||'';
- $('log').innerHTML=S.log.map(l=>`<li>R${+l.r} ${esc(P[l.p]?.[0]||'')}: ${esc(l.m)}</li>`).join('')||'<li>Moves will be listed here.</li>';
+ logs();
  if(f)document.querySelector(`[data-k="${f}"]`)?.focus()}
 function rows(where,p){const o=where==='@'?S.pool[p]:S.u[where][p];return UK.filter(k=>o[k]).map(k=>{const m=pick&&pick.src===where&&pick.p===p?pick.i[k]||0:0,q=`data-w="${esc(where)}" data-p="${p}" data-u="${k}"`,g=U[k];
  return`<div class="u ${m?'pk':''}"><button class="m" ${q} data-a="mv" data-k="mv${p}${k}" ${k==='factory'&&where!=='@'&&!isFree()?'disabled':''}>${ico(p,k)}<span>${o[k]} ${o[k]>1?g[1]:g[0]}<small>${m?`Moving ${m} of ${o[k]}`:g[6]==='e'?'':(where!=='@'&&usedOf(where,p,k).filter(x=>x>=mvOf(p,k)).length?`${usedOf(where,p,k).filter(x=>x>=mvOf(p,k)).length} already moved`:`Attack ${atk(p,k)}, defend ${g[4]}, move ${mvOf(p,k)}`)}</small></span></button><button ${q} data-a="all" data-k="al${p}${k}" ${k==='factory'&&where!=='@'&&!isFree()?'disabled':''}>All</button><button class="n" ${q} data-a="less" data-k="le${p}${k}" aria-label="Remove one ${g[0]}">−</button><button class="n" ${q} data-a="more" data-k="mo${p}${k}" aria-label="Add one ${g[0]}">+</button></div>`}).join('')}
@@ -368,6 +368,12 @@ $('bb').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d||!bt)retur
 $('nn').onclick=()=>$('no').close();
 const fmT=()=>{for(const b of document.querySelectorAll('.fm')){b.hidden=!gm();b.textContent=isFree()?'Free move: on':'Free move: off';b.classList.toggle('go',isFree())}};
 addEventListener('click',e=>{if(!e.target.closest?.('.fm')||!gm())return;free=!free;draw();toast(free?'Free move is on. You can move any country’s units anywhere, at any time.':'Free move is off. Normal rules apply to you again.')});
+// move log: newest round first, then one block per country's turn
+const lop=new Map();let logH='';
+function logs(){const R=new Map();for(const l of S.log){if(!R.has(l.r))R.set(l.r,new Map());const c=R.get(l.r);if(!c.has(l.p))c.set(l.p,[]);const g=c.get(l.p),n=P[l.p]?.[0]||'',m=l.m.startsWith(n+': ')?l.m.slice(n.length+2):l.m,z=g[g.length-1];if(z&&z[0]===m)z[1]++;else g.push([m,1])}
+ let first=true;const h=[...R].map(([r,c])=>`<h3>Round ${+r}</h3>`+[...c].map(([p,g])=>{const k=r+p,o=lop.has(k)?lop.get(k):first;first=false;return`<details data-lk="${esc(k)}" ${o?'open':''} style="--c:${P[p]?.[1]||'#ccc'}"><summary><b>${esc(P[p]?.[0]||'')}</b><span>${g.length} ${g.length===1?'entry':'entries'}</span></summary><ul>${g.map(([m,n])=>`<li>${esc(m)}${n>1?` <b>×${n}</b>`:''}</li>`).join('')}</ul></details>`}).join('')).join('')||'<p class="dim">Moves will be listed here.</p>';
+ if(h!==logH){logH=h;const y=$('log').scrollTop;$('log').innerHTML=h;$('log').scrollTop=y}}
+$('log').addEventListener('click',e=>{const d=e.target.closest('summary')?.parentElement;if(d)lop.set(d.dataset.lk,!d.open)});
 let qp=null,qt=null;
 const tab=n=>{document.documentElement.dataset.tab=n;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.tb===n)};
 $('tabs').onclick=e=>{const n=e.target.dataset.tb;if(!n)return;tab(n);document.querySelector('aside').scrollTop=0;if(n==='map'&&sel){const c=T[sel].c;requestAnimationFrame(()=>fit(c[0]-350,c[1]-250,700,500))}};
