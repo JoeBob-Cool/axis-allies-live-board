@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "games": {
+      "$code": {
+        ".read": "$code.length >= 12",
+        ".write": "$code.length >= 12 && newData.exists() && (!data.exists() || newData.child('rev').val() >= data.child('rev').val())",
+        ".validate": "newData.child('rev').isNumber() && newData.child('id').isString() && newData.child('json').isString() && newData.child('json').val().length < 200000"
+      }
+    }
+  }
+}
