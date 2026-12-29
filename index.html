@@ -74,7 +74,7 @@ aside{width:auto;border:0;flex:1}#ban{display:none}
 <main><div id="map"><svg id="svg" aria-label="World map"><g id="ter"></g><g id="uni"></g><g id="lab"></g></svg>
 <input id="find" list="tl" placeholder="Find a territory" aria-label="Find a territory" autocomplete="off"><datalist id="tl"></datalist>
 <button id="last" hidden></button><div id="ban" hidden><span id="bt"></span><button id="bx">Cancel</button></div>
-<div id="zoom"><button data-z="1.35" aria-label="Zoom in">+</button><button data-z=".74" aria-label="Zoom out">−</button><button data-v="0,0,3773,1830">World</button><button data-v="750,60,1000,700">Europe</button><button data-v="800,600,1000,950">Africa</button><button data-v="1900,250,1150,1150">Asia</button><button data-v="2400,300,1300,1400">Pacific</button><button data-v="0,50,1000,900">Atlantic</button><button id="fo"></button></div></div>
+<div id="zoom"><button data-z="1.35" aria-label="Zoom in">+</button><button data-z=".74" aria-label="Zoom out">−</button><button data-v="0,0,3773,1830">World</button><button data-v="750,60,1000,700">Europe</button><button data-v="800,600,1000,950">Africa</button><button data-v="1900,250,1150,1150">Asia</button><button data-v="2400,300,1300,1400">Pacific</button><button data-v="0,50,1000,900">Atlantic</button><button id="fo"></button><button class="fm"></button></div></div>
 <aside><section id="qk"></section><section id="tu"></section><section id="ts"></section>
 <section class="mr"><h2>Money and income</h2><div id="mo"></div></section>
 <section class="mr"><h2>Dice roller</h2><div id="dr" style="margin-top:6px"></div></section>
@@ -88,9 +88,9 @@ aside{width:auto;border:0;flex:1}#ban{display:none}
 <dialog id="no"><h2 id="nh"></h2><p id="nm"></p><div class="row"><button class="go" id="nn">OK</button><button id="ny"></button></div></dialog>
 <dialog id="bb"><div id="bi"></div></dialog><dialog id="hm"><h2 id="ht"></h2><div class="dst" id="hb" style="margin-top:14px"></div><button id="hx">Cancel</button></dialog><dialog id="dlg"><h2>Start a game</h2><p class="dim">This replaces the current board for everyone. Players keep their countries. Copy a backup first if you want to keep this game.</p><button class="big" data-s="1941"><b>Spring 1941</b>Germany goes first. Axis hold 6 victory cities, Allies 12.</button><button class="big" data-s="1942"><b>Spring 1942</b>Japan goes first. Axis hold 8 victory cities, Allies 10.</button><button id="dc">Cancel</button></dialog>
 <dialog id="rd2"><h2>Restore a backup</h2><p class="dim">Paste the text from Copy backup. This replaces the current board.</p><textarea id="rt" aria-label="Backup text"></textarea><p id="re" role="alert"></p><div class="row"><button class="go" id="ro">Restore</button><button id="rc">Cancel</button></div></dialog>
-<script src="config.js?v=5"></script>
-<script src="cloud.js?v=5"></script>
-<script src="map.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="cloud.js?v=6"></script>
+<script src="map.js?v=6"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JSON.stringify,cl=o=>JSON.parse(J(o));
@@ -119,7 +119,7 @@ function chg(where,p,k,n){const root=where==='@'?S.pool:(S.u[where]??={});const 
 // movement rules, from the Anniversary Edition rulebook
 const CN=new Set(['Chinghai','Ningxia','Sikang','Yunnan','Hupeh','Fukien','Suiyuan','Manchuria','Kiangsu','Kwangtung']);
 const WAR=['destroyer','cruiser','carrier','battleship'],isL=k=>'le'.includes(U[k][6])&&k!=='factory',isA=k=>U[k][6]==='f',isS=k=>U[k][6]==='s';
-const rulesOn=()=>S.rules!==0,o0=t=>(S.o0||S.own)[t];
+let free=false;const isFree=()=>free&&gm(),tableRules=()=>S.rules!==0,rulesOn=()=>tableRules()&&!isFree(),o0=t=>(S.o0||S.own)[t];
 const has=(t,sd,ks)=>Object.keys(S.u[t]||{}).reduce((a,p)=>a+(side(p)===sd?ks.reduce((b,k)=>b+(S.u[t][p][k]||0),0):0),0);
 const other=sd=>sd==='x'?'a':'x',FIGHT=UK.filter(k=>U[k][6]!=='e');
 const hostSea=(t,sd)=>has(t,other(sd),WAR)>0;
@@ -267,7 +267,7 @@ const zoom=(k,cx,cy)=>{const r=$('map').getBoundingClientRect();cx??=r.width/2;c
 const ro=new ResizeObserver(()=>{if(pf&&$('map').clientWidth){const q=pf;pf=null;fit(...q)}else setV()});ro.observe($('map'));
 let grab=null;const pt=new Map();let drag=0,down=null,gap=0;
 $('svg').addEventListener('wheel',e=>{e.preventDefault();const r=$('map').getBoundingClientRect();zoom(Math.exp(-e.deltaY*(e.deltaMode?.04:.0016)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
-$('svg').addEventListener('pointerdown',e=>{if(e.button)return;pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1){drag=0;const d=e.target.dataset||{};down=d.t;grab=d.uk&&d.uk!=='factory'?{t:d.t,p:d.up,k:d.uk}:null;if(grab)$('svg').setPointerCapture(e.pointerId)}else{drag=99;grab=null;$('gh').hidden=true}gap=0});
+$('svg').addEventListener('pointerdown',e=>{if(e.button)return;pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1){drag=0;const d=e.target.dataset||{};down=d.t;grab=d.uk&&(d.uk!=='factory'||isFree())?{t:d.t,p:d.up,k:d.uk}:null;if(grab)$('svg').setPointerCapture(e.pointerId)}else{drag=99;grab=null;$('gh').hidden=true}gap=0});
 const under=(x,y)=>document.elementFromPoint(x,y)?.closest?.('[data-t]')?.dataset.t;
 function drop(g,t){if(!t||T[t].x||t===g.t){draw();return}const n=S.u[g.t]?.[g.p]?.[g.k]||0;if(!n)return;
  let fr=false;const go=q=>{pick=null;$('hm').close();move(g.t,g.p,{[g.k]:q},t,fr)};if(n===1)return go(1);
@@ -284,7 +284,7 @@ for(const x of['pointerup','pointercancel'])addEventListener(x,e=>{if(!pt.delete
  if(g&&!(pick&&pick.src!==g.t)){if(!pick||pick.p!==g.p)pick={src:g.t,p:g.p,i:{}};const h=S.u[g.t]?.[g.p]?.[g.k]||0;pick.i[g.k]=Math.min(h,(pick.i[g.k]||0)+1);sel=g.t;draw();return}
  hit(down)});
 function hit(t){if(!S)return;if(T[t].x){return}
- if(!pick&&S.phase===4&&spots().includes(t)){T[t].w?ds=t:dl=t;draw();return}
+ if(!pick&&!isFree()&&S.phase===4&&spots().includes(t)){T[t].w?ds=t:dl=t;draw();return}
  if(pick&&pick.src!==t){const{src,p,i}=pick;pick=null;move(src,p,i,t);return}
  sel=t;addP=null;draw();if(innerWidth>820)$('ts').scrollIntoView({block:'nearest'})}
 function move(src,p,i,t,force){
@@ -312,7 +312,7 @@ function draw(){if(!S)return;LC={};$('ru').hidden=$('ng').hidden=$('rs').hidden=
  $('pow').innerHTML=or.map((p,i)=>`<span class="${i===S.turn?'on':''}" style="background:${P[p][1]};color:#111">${innerWidth>820?i+1+'. ':''}${P[p][0]}</span>`).join('');
  $('ph').innerHTML=PH.map((x,i)=>`<button data-k="ph${i}" data-ph="${i}" class="${i===S.phase?'on':i<S.phase?'dn':''}">${i<S.phase?'✓':i+1+'.'} ${x}</button>`).join('');
  $('next').textContent=S.phase<5?['Done buying','Done with combat moves','Done with battles','Done moving','Done placing'][S.phase]:(S.got?'End turn':`Collect ${inc(c)}${tc(c,'bon')?' + bonds':''} and end turn`);
- $('undo').disabled=!undo.length;$('ru').textContent=rulesOn()?'Rules: on':'Rules: off';
+ $('undo').disabled=!undo.length;$('ru').textContent=tableRules()?'Rules: on':'Rules: off';
  let x=0,a=0;for(const t of TK)if(T[t].vc)side(S.own[t])==='x'?x++:a++;$('vc').textContent=`Victory cities: Axis ${x}, Allies ${a}`;
  const l0=S.log[0];$('last').hidden=!l0||!!pick;if(l0)$('last').textContent='Latest: '+l0.m;$('ban').hidden=!pick;if(pick)$('bt').textContent=`${say(pick.i)} ${pick.src==='@'?'to place':'leaving '+nm(pick.src)}. Click more units to add them, then click where they go.`;
  terr();turn(c);quick(c);board();lobby();$('dr').innerHTML=roller();techList();
@@ -321,7 +321,7 @@ function draw(){if(!S)return;LC={};$('ru').hidden=$('ng').hidden=$('rs').hidden=
  $('log').innerHTML=S.log.map(l=>`<li>R${+l.r} ${esc(P[l.p]?.[0]||'')}: ${esc(l.m)}</li>`).join('')||'<li>Moves will be listed here.</li>';
  if(f)document.querySelector(`[data-k="${f}"]`)?.focus()}
 function rows(where,p){const o=where==='@'?S.pool[p]:S.u[where][p];return UK.filter(k=>o[k]).map(k=>{const m=pick&&pick.src===where&&pick.p===p?pick.i[k]||0:0,q=`data-w="${esc(where)}" data-p="${p}" data-u="${k}"`,g=U[k];
- return`<div class="u ${m?'pk':''}"><button class="m" ${q} data-a="mv" data-k="mv${p}${k}" ${k==='factory'&&where!=='@'?'disabled':''}>${ico(p,k)}<span>${o[k]} ${o[k]>1?g[1]:g[0]}<small>${m?`Moving ${m} of ${o[k]}`:g[6]==='e'?'':(where!=='@'&&usedOf(where,p,k).filter(x=>x>=mvOf(p,k)).length?`${usedOf(where,p,k).filter(x=>x>=mvOf(p,k)).length} already moved`:`Attack ${atk(p,k)}, defend ${g[4]}, move ${mvOf(p,k)}`)}</small></span></button><button ${q} data-a="all" data-k="al${p}${k}" ${k==='factory'&&where!=='@'?'disabled':''}>All</button><button class="n" ${q} data-a="less" data-k="le${p}${k}" aria-label="Remove one ${g[0]}">−</button><button class="n" ${q} data-a="more" data-k="mo${p}${k}" aria-label="Add one ${g[0]}">+</button></div>`}).join('')}
+ return`<div class="u ${m?'pk':''}"><button class="m" ${q} data-a="mv" data-k="mv${p}${k}" ${k==='factory'&&where!=='@'&&!isFree()?'disabled':''}>${ico(p,k)}<span>${o[k]} ${o[k]>1?g[1]:g[0]}<small>${m?`Moving ${m} of ${o[k]}`:g[6]==='e'?'':(where!=='@'&&usedOf(where,p,k).filter(x=>x>=mvOf(p,k)).length?`${usedOf(where,p,k).filter(x=>x>=mvOf(p,k)).length} already moved`:`Attack ${atk(p,k)}, defend ${g[4]}, move ${mvOf(p,k)}`)}</small></span></button><button ${q} data-a="all" data-k="al${p}${k}" ${k==='factory'&&where!=='@'&&!isFree()?'disabled':''}>All</button><button class="n" ${q} data-a="less" data-k="le${p}${k}" aria-label="Remove one ${g[0]}">−</button><button class="n" ${q} data-a="more" data-k="mo${p}${k}" aria-label="Add one ${g[0]}">+</button></div>`}).join('')}
 
 // battle board
 let ddo=false,bt=null,hand=false,dn=1,dv=3,lastD='';
@@ -352,6 +352,8 @@ $('bb').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d||!bt)retur
  if(d.br){const roll=(sd,at)=>{const g=groups(t,sd,at),o={};let h=0;for(const v in g)if(+v){o[v]=g[v].flatMap(([p,k,n])=>Array.from({length:n},()=>at&&k==='bomber'&&tc(p,'hvy')?Math.min(d6(),d6()):d6()));h+=o[v].filter(x=>x<=v).length}return[o,h]};const[ra,ha]=roll(as,1),[rd,hd]=roll(ds,0);commit(`Battle in ${nm(t)}: attackers hit ${ha}, defenders hit ${hd}`,()=>{S.bt={t,n:(B?.n||0)+1,ra,rd,ha,hd,oa:hd,od:ha};S.last=t},'a')}
  if(d.bc){const out=[];commit(`Losses taken in ${nm(t)}`,()=>{for(const[z,sd,at]of[['a',as,3],['d',ds,4]]){let q=S.bt[z==='a'?'oa':'od'];while(q>0){let best=null;for(const p of PK)if(S.u[t]?.[p]&&fights(p,sd,z==='a'))for(const k in S.u[t][p])if(inB(t,k)&&!(z==='a'&&k==='bomber'&&TT().raid[t])){const c=k==='transport'?99:U[k][2];if(!best||c<best[2])best=[p,k,c]}if(!best)break;lose(best[0],best[1],z);q--}S.bt[z==='a'?'oa':'od']=0}},'a')}};
 $('nn').onclick=()=>$('no').close();
+const fmT=()=>{for(const b of document.querySelectorAll('.fm')){b.hidden=!gm();b.textContent=isFree()?'Free move: on':'Free move: off';b.classList.toggle('go',isFree())}};
+addEventListener('click',e=>{if(!e.target.closest?.('.fm')||!gm())return;free=!free;draw();toast(free?'Free move is on. You can move any country’s units anywhere, at any time.':'Free move is off. Normal rules apply to you again.')});
 let qp=null,qt=null;
 const tab=n=>{document.documentElement.dataset.tab=n;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.tb===n)};
 $('tabs').onclick=e=>{const n=e.target.dataset.tb;if(!n)return;tab(n);document.querySelector('aside').scrollTop=0;if(n==='map'&&sel){const c=T[sel].c;requestAnimationFrame(()=>fit(c[0]-350,c[1]-250,700,500))}};
@@ -360,7 +362,7 @@ function quick(c){if(qt!==c+S.round){qt=c+S.round;qp=c}
  $('ts').classList.toggle('has',!!sel);document.querySelector('aside').classList.toggle('has',!!sel);
  const at=TK.filter(t=>S.u[t]?.[qp]).sort((a,b)=>T[a].w-T[b].w||nm(a).localeCompare(nm(b),undefined,{numeric:true}));
  const chips=`<div id="qp">${PK.map(p=>`<button data-qp="${p}" class="${p===qp?'on':''}" style="background:${P[p][1]}">${P[p][0]}</button>`).join('')}</div>`;
- $('qk').innerHTML=sel?`<button data-back="1">Back to ${P[qp][0]}'s units</button>`:`${S.log[0]?`<p class="dim" style="margin:0 0 8px">Latest: ${esc(S.log[0].m)}</p>`:''}<h2>Where are the units?</h2>${chips}${S.pool[qp]&&S.phase===3&&qp===c?`<p><button class="go" data-pl="1">Place ${say(S.pool[qp])}</button></p>`:''}<div class="from">${at.map(t=>`<button data-fr="${t}">${nm(t)}<small>${say(S.u[t][qp])}</small></button>`).join('')||'<p>No units on the board.</p>'}</div>`;
+ $('qk').innerHTML=(gm()?`<button class="fm" style="margin:0 0 10px;width:100%"></button>`:'')+(sel?`<button data-back="1">Back to ${P[qp][0]}'s units</button>`:`${S.log[0]?`<p class="dim" style="margin:0 0 8px">Latest: ${esc(S.log[0].m)}</p>`:''}<h2>Where are the units?</h2>${chips}${S.pool[qp]&&S.phase===3&&qp===c?`<p><button class="go" data-pl="1">Place ${say(S.pool[qp])}</button></p>`:''}<div class="from">${at.map(t=>`<button data-fr="${t}">${nm(t)}<small>${say(S.u[t][qp])}</small></button>`).join('')||'<p>No units on the board.</p>'}</div>`);fmT();
  const d=$('dest');d.classList.toggle('on',!!pick);if(!pick){d.innerHTML='';return}
  let near,far=[];if(pick.src==='@'){near=TK.filter(t=>S.own[t]===pick.p&&(pick.p==='C'||S.u[t]?.[pick.p]?.factory));far=[...new Set(near.flatMap(t=>T[t].a))].filter(t=>T[t].w)}
  else{const ds=t=>T[pick.src].a.includes(t)?0:1;near=(rulesOn()?[...NR]:T[pick.src].a.filter(t=>!T[t].x)).sort((a,b)=>ds(a)-ds(b));far=T[pick.src].a.filter(t=>!T[t].x&&!near.includes(t))}
@@ -435,13 +437,13 @@ function setPh(n){const from=S.phase,c=cur();if(from===0&&n>0){const o=S.pool[c]
 const tabFor=()=>{tab(S.phase===1||S.phase===3?'quick':'turn');sel=pick=null;draw();top0()};
 $('next').onclick=()=>{if(!S)return;if(!may())return deny();const c=cur(),go=()=>next();
  if(S.phase===2){const f=fightsNow();if(f.length){ask('Battles still open',`Enemies are still together in ${f.map(nm).join(', ')}.`,'Continue anyway',go);return}}
- if(S.phase===3&&rulesOn()){const x=stranded(c);if(x.length){ask('Aircraft with nowhere to land',x.map(([t,k,n])=>`${n} ${n>1?U[k][1]:U[k][0]} in ${nm(t)}`).join(', ')+' will be lost if you go on. Land them first if you can.','Remove them and continue',()=>{commit('Lost stranded aircraft: '+x.map(([t,k,n])=>n+' '+U[k][0]).join(', '),()=>{for(const[t,k,n]of x)chg(t,c,k,-n)});go()});return}}
+ if(S.phase===3&&tableRules()){const x=stranded(c);if(x.length){ask('Aircraft with nowhere to land',x.map(([t,k,n])=>`${n} ${n>1?U[k][1]:U[k][0]} in ${nm(t)}`).join(', ')+' will be lost if you go on. Land them first if you can.','Remove them and continue',()=>{commit('Lost stranded aircraft: '+x.map(([t,k,n])=>n+' '+U[k][0]).join(', '),()=>{for(const[t,k,n]of x)chg(t,c,k,-n)});go()});return}}
  go()};
 const next=()=>{if(!S)return;pick=null;const c=cur();if(S.phase<5)commit('',()=>setPh(S.phase+1));else{const wb=!S.got&&tc(c,'bon')&&!lostCap(c)?d6():0;commit(S.got?'Ended turn':`Collected ${inc(c)} IPCs${wb?` plus ${wb} from war bonds`:''} and ended turn`,()=>{if(!S.got)S.ipc[c]=(+S.ipc[c]||0)+inc(c)+wb;S.phase=0;S.got=0;S.obj={};S.placed={};S.mv={};S.off={};S.bt=null;S.o0=cl(S.own);S.turn++;if(S.turn>5){S.turn=0;S.round++}})}dl=ds=null;tabFor()};
 $('undo').onclick=()=>{const o=undo.pop();if(!o)return;S=keep(JSON.parse(o));pick=null;stamp();draw()};
 $('bx').onclick=()=>{pick=null;draw()};addEventListener('keydown',e=>{if(e.key==='Escape'&&pick){pick=null;draw()}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('undo').click()}});
 const invite=async b=>{const t=`Join my Axis & Allies board: ${location.href.split('#')[0]}\nGame code: ${who.code}`,o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Code: '+who.code}setTimeout(()=>b.textContent=o,2500)};$('iv').onclick=e=>invite(e.target);$('iv2').onclick=()=>{lbo=!lbo;lobby()};
-$('ru').onclick=()=>{if(S)commit(rulesOn()?'Movement rules turned off':'Movement rules turned on',()=>{S.rules=rulesOn()?0:1},'g')};
+$('ru').onclick=()=>{if(S)commit(tableRules()?'Movement rules turned off':'Movement rules turned on',()=>{S.rules=tableRules()?0:1},'g')};
 $('ng').onclick=()=>{if(!may('g'))return deny('g');$('dlg').showModal()};$('dc').onclick=()=>$('dlg').close();$('dlg').addEventListener('cancel',e=>{if(!S)e.preventDefault()});
 $('dlg').addEventListener('click',e=>{const y=e.target.closest('[data-s]')?.dataset.s;if(!y)return;undo.push(J(S));S=keep(fresh(y));sel=pick=null;stamp();$('dlg').close();draw()});
 $('cp').onclick=async()=>{if(!S)return;try{await navigator.clipboard.writeText(J(S));$('cp').textContent='Copied'}catch{$('rt').value=J(S);$('re').textContent='Copy the text above by hand.';$('rd2').showModal()}setTimeout(()=>$('cp').textContent='Copy backup',1500)};
