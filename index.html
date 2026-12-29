@@ -46,7 +46,7 @@ aside section{padding:12px 14px;border-bottom:1px solid var(--line)}
 .dst{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}.dst button{color:#111;line-height:1.15}.dst button small{display:block;font-size:13px}.dst .on{outline:3px solid #12a150;outline-offset:-1px;font-weight:700}
 .pl{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:5px 0}.shop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}.shop button{padding:2px;font-size:13px;line-height:1.1;display:flex;flex-direction:column;align-items:center;min-height:66px}
 table{width:100%;border-collapse:collapse}td,th{padding:2px 3px;text-align:left;font-size:15px}th{color:var(--dim);font-weight:500}td input{width:66px;height:34px;border:1px solid #aab4b0;border-radius:4px;padding:0 6px}
-#log{margin-top:8px;font-size:15px;max-height:440px;overflow:auto}#log h3{font-size:16px;margin:12px 0 5px}#log h3:first-child{margin-top:0}#log details{border-left:6px solid var(--c);background:color-mix(in srgb,var(--c) 20%,#fff);border-radius:4px;margin-bottom:5px}#log summary{padding:7px 9px;display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center}#log summary span{font-weight:500;color:var(--dim);font-size:14px}#log ul{list-style:none;margin:0;padding:0 9px 7px}#log li{padding:4px 0;border-top:1px solid color-mix(in srgb,var(--c) 45%,#fff);line-height:1.3}
+#log{margin-top:8px;font-size:15px;max-height:440px;overflow:auto}#log h3{font-size:16px;margin:12px 0 5px}#log h3:first-child{margin-top:0}#log details{border-left:6px solid var(--c);background:color-mix(in srgb,var(--c) 20%,#fff);border-radius:4px;margin-bottom:5px}#log summary{padding:7px 9px;display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center}#log summary span{font-weight:500;color:var(--dim);font-size:14px}#log dl{margin:0;padding:0 9px 6px}#log dt{font-weight:700;font-size:14px;margin-top:7px}#log dd{margin:1px 0 0;line-height:1.3}#log details>button{margin:2px 9px 9px;min-height:34px;font-size:14px;background:#ffffffb0}#log ul{list-style:none;margin:0;padding:0 9px 7px}#log li{padding:4px 0;border-top:1px solid color-mix(in srgb,var(--c) 45%,#fff);line-height:1.3}
 textarea{width:100%;border:1px solid #aab4b0;border-radius:5px;padding:7px;min-height:74px;resize:vertical}
 summary{cursor:pointer;font-weight:600;min-height:32px}
 dialog{border:0;border-radius:9px;padding:22px;max-width:470px;width:calc(100% - 30px);color:var(--ink);background:#fff}dialog::backdrop{background:#101a18bb}
@@ -88,9 +88,9 @@ aside{width:auto;border:0;flex:1}#ban{display:none}
 <dialog id="no"><h2 id="nh"></h2><p id="nm"></p><div class="row"><button class="go" id="nn">OK</button><button id="ny"></button></div></dialog>
 <dialog id="bb"><div id="bi"></div></dialog><dialog id="hm"><h2 id="ht"></h2><div class="dst" id="hb" style="margin-top:14px"></div><button id="hx">Cancel</button></dialog><dialog id="dlg"><h2>Start a game</h2><p class="dim">This replaces the current board for everyone. Players keep their countries. Copy a backup first if you want to keep this game.</p><button class="big" data-s="1941"><b>Spring 1941</b>Germany goes first. Axis hold 6 victory cities, Allies 12.</button><button class="big" data-s="1942"><b>Spring 1942</b>Japan goes first. Axis hold 8 victory cities, Allies 10.</button><button id="dc">Cancel</button></dialog>
 <dialog id="rd2"><h2>Restore a backup</h2><p class="dim">Paste the text from Copy backup. This replaces the current board.</p><textarea id="rt" aria-label="Backup text"></textarea><p id="re" role="alert"></p><div class="row"><button class="go" id="ro">Restore</button><button id="rc">Cancel</button></div></dialog>
-<script src="config.js?v=9"></script>
-<script src="cloud.js?v=9"></script>
-<script src="map.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="cloud.js?v=10"></script>
+<script src="map.js?v=10"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JSON.stringify,cl=o=>JSON.parse(J(o));
@@ -253,7 +253,7 @@ const keyHash=(id,k)=>Cloud.address(id+Cloud.clean(k));
 const me=()=>S?.pl?.find(x=>x.id===who.id),gm=()=>!!me()?.gm,owner=p=>S.pl?.find(x=>x.c.includes(p==='C'?'A':p)),mine=p=>!!me()&&owner(p)===me();
 const may=q=>{if(gm())return true;if(!me()||!S.started)return false;if(q==='g')return false;if(q==='a')return me().c.length>0;if(q?.[0]==='p')return mine(q[2])||(!owner(q[2])&&mine(cur()));return mine(cur())};
 const deny=q=>{const c=cur(),o=owner(c);ask("You can't do that right now",q==='g'?'Only a game master can change that.':q==='a'?'You need a country first. Ask the game master to assign you one.':q?.[0]==='p'?`Those units belong to ${P[q[2]][0]}. Its player or a game master can remove them.`:`It's ${P[c][0]}'s turn, played by ${o?o.name:'the game master'}.`,'')};
-function commit(msg,f,q){if(!may(q)){pick=null;draw();deny(q);return false}undo.push(J(S));if(undo.length>80)undo.shift();const r0=S.round,p0=cur();f();if(msg){S.log.unshift({r:r0,p:p0,m:msg});S.log.length=Math.min(S.log.length,600)}stamp();draw();return true}
+function commit(msg,f,q){if(!may(q)){pick=null;draw();deny(q);return false}undo.push(J(S));if(undo.length>80)undo.shift();const r0=S.round,p0=cur(),f0=S.phase;f();if(typeof msg==='function')msg=msg();if(msg){S.log.unshift({r:r0,p:p0,m:msg,f:f0});S.log.length=Math.min(S.log.length,600)}stamp();draw();return true}
 let fol=1;try{fol=+(localStorage.getItem('aa-follow')??1)}catch{}const foT=()=>$('fo').textContent=fol?'Following moves':'Follow moves';foT();$('fo').onclick=e=>{e.stopPropagation();fol=fol?0:1;try{localStorage.setItem('aa-follow',fol)}catch{}foT()};
 const keep=n=>{for(const k of['rev','pl','kick','started'])n[k]=S[k];return n};
 function adopt(j){try{const n=JSON.parse(j),ol=S?.last,oh=S?.log?.[0]?.m;if(!SC[n.sc]||!n.own||!n.u)return;S=n;undo=[];local();if(pick&&pick.src!=='@'){for(const k in pick.i){const h=S.u[pick.src]?.[pick.p]?.[k]||0;if(h<pick.i[k])pick=null;if(!pick)break}}else pick=null;$('dlg').close();draw();stat('Saved and synced');if(fol&&S.last&&!pick&&!grab&&(ol!==S.last||oh!==S.log[0]?.m)&&$('map').clientWidth&&T[S.last]){const q=T[S.last].c;fit(q[0]-450,q[1]-320,900,640)}}catch{}}
@@ -364,16 +364,44 @@ $('bb').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d||!bt)retur
  if(d.bf){const n=num(t,as,1,['fighter','bomber']),l=Array.from({length:n},d6),h=l.filter(x=>x<=aaHit(t,ds)).length;commit(`AA gun in ${nm(t)} rolled ${l.join(' ')}: ${h} aircraft shot down`,()=>{S.aaf=t+S.round+S.turn;let q=h;for(const k of['fighter','bomber'])for(const p of PK)while(q&&fights(p,as,1)&&S.u[t]?.[p]?.[k]){chg(t,p,k,-1);q--}},'a')}
  if(d.bg){const g=guns(t).slice(0,+d.bg),l=g.map(([z,k])=>[z,k,d6()]),h=l.filter(([z,k,x])=>x<=U[k][3]).length;if(!g.length)return;commit(`Bombardment of ${nm(t)}: ${l.map(([z,k,x])=>`${U[k][0].toLowerCase()} ${x}`).join(', ')}, ${h} ${h===1?'hit':'hits'}`,()=>{const y=TW();for(const[z,k]of g){const a=((y.shot??={})[t]??={}),b=((y.ship??={})[z]??={});a[z]=(a[z]||0)+1;b[k]=(b[k]||0)+1}(y.bh??={})[t]=(y.bh[t]||0)+h;S.last=t})}
  if(d.br){const roll=(sd,at)=>{const g=groups(t,sd,at),o={};let h=0;for(const v in g)if(+v){o[v]=g[v].flatMap(([p,k,n])=>Array.from({length:n},()=>at&&k==='bomber'&&tc(p,'hvy')?Math.min(d6(),d6()):d6()));h+=o[v].filter(x=>x<=v).length}return[o,h]};const[ra,ha]=roll(as,1),[rd,hd]=roll(ds,0),bh=TT().bh?.[t]||0;commit(`Battle in ${nm(t)}: attackers hit ${ha}${bh?` plus ${bh} from bombardment`:''}, defenders hit ${hd}`,()=>{if(T[t].w)(TW().sb??={})[t]=1;if(bh)delete TW().bh[t];S.bt={t,n:(B?.n||0)+1,ra,rd,ha:ha+bh,hd,oa:hd,od:ha+bh};S.last=t},'a')}
- if(d.bc){const out=[];commit(`Losses taken in ${nm(t)}`,()=>{for(const[z,sd,at]of[['a',as,3],['d',ds,4]]){let q=S.bt[z==='a'?'oa':'od'];while(q>0){let best=null;for(const p of PK)if(S.u[t]?.[p]&&fights(p,sd,z==='a'))for(const k in S.u[t][p])if(inB(t,k)&&!(z==='a'&&k==='bomber'&&TT().raid[t])){const c=k==='transport'?99:U[k][2];if(!best||c<best[2])best=[p,k,c]}if(!best)break;lose(best[0],best[1],z);q--}S.bt[z==='a'?'oa':'od']=0}},'a')}};
+ if(d.bc){const out={};commit(()=>`Losses in ${nm(t)}: ${Object.entries(out).map(([p,o])=>P[p][0]+' '+say(o)).join('; ')}`,()=>{for(const[z,sd,at]of[['a',as,3],['d',ds,4]]){let q=S.bt[z==='a'?'oa':'od'];while(q>0){let best=null;for(const p of PK)if(S.u[t]?.[p]&&fights(p,sd,z==='a'))for(const k in S.u[t][p])if(inB(t,k)&&!(z==='a'&&k==='bomber'&&TT().raid[t])){const c=k==='transport'?99:U[k][2];if(!best||c<best[2])best=[p,k,c]}if(!best)break;const w0=out[best[0]]??={};w0[best[1]]=(w0[best[1]]||0)+1;lose(best[0],best[1],z);q--}S.bt[z==='a'?'oa':'od']=0}},'a')}};
 $('nn').onclick=()=>$('no').close();
 const fmT=()=>{for(const b of document.querySelectorAll('.fm')){b.hidden=!gm();b.textContent=isFree()?'Free move: on':'Free move: off';b.classList.toggle('go',isFree())}};
 addEventListener('click',e=>{if(!e.target.closest?.('.fm')||!gm())return;free=!free;draw();toast(free?'Free move is on. You can move any country’s units anywhere, at any time.':'Free move is off. Normal rules apply to you again.')});
-// move log: newest round first, then one block per country's turn
-const lop=new Map();let logH='';
-function logs(){const R=new Map();for(const l of S.log){if(!R.has(l.r))R.set(l.r,new Map());const c=R.get(l.r);if(!c.has(l.p))c.set(l.p,[]);const g=c.get(l.p),n=P[l.p]?.[0]||'',m=l.m.startsWith(n+': ')?l.m.slice(n.length+2):l.m,z=g[g.length-1];if(z&&z[0]===m)z[1]++;else g.push([m,1])}
- let first=true;const h=[...R].map(([r,c])=>`<h3>Round ${+r}</h3>`+[...c].map(([p,g])=>{const k=r+p,o=lop.has(k)?lop.get(k):first;first=false;return`<details data-lk="${esc(k)}" ${o?'open':''} style="--c:${P[p]?.[1]||'#ccc'}"><summary><b>${esc(P[p]?.[0]||'')}</b><span>${g.length} ${g.length===1?'entry':'entries'}</span></summary><ul>${g.map(([m,n])=>`<li>${esc(m)}${n>1?` <b>×${n}</b>`:''}</li>`).join('')}</ul></details>`}).join('')).join('')||'<p class="dim">Moves will be listed here.</p>';
+// move log: newest round first, one block per country's turn, one short line per step
+const lop=new Map(),lde=new Set();let logH='';
+const NK={};for(const k of UK){NK[U[k][0].toLowerCase()]=k;NK[U[k][1].toLowerCase()]=k}
+const units=x=>{const o={};for(const q of x.split(', ')){const m=/^(\d+) (.+)$/.exec(q),k=m&&NK[m[2].toLowerCase()];if(!k)return null;o[k]=(o[k]||0)+ +m[1]}return o};
+const plus=(a,b)=>{for(const k in b)a[k]=(a[k]||0)+b[k];return a};
+const PN=Object.values(P).map(x=>x[0]).join('|'),reM=new RegExp(`^(${PN}): (.+), ([^,]+) to ([^,]+)$`),reL=new RegExp(`^(${PN}) lost 1 (.+) in (.+)$`),reB=new RegExp(`^Put back 1 (${PN}) (.+) in (.+)$`),reT=new RegExp(`^(${PN}) took (.+) from (${PN})(, with .+)?$`);
+function digest(g){const L=[...g].reverse(),buy=[],inc=[],oth=[],mv={c:[],n:[]},put={},bt=new Map(),B=t=>{if(!bt.has(t))bt.set(t,{lost:{},say:[],end:''});return bt.get(t)};
+ let last=-1;L.forEach((l,i)=>{if(/^(Battle in|.+ lost 1 |Losses in|.+ took )/.test(l.m))last=i});
+ L.forEach((l,i)=>{const m=l.m;let x;
+  if(x=reM.exec(m)){const u=units(x[2]);if(u){const w=mv[l.f!=null?(l.f===1||l.f===2?'c':'n'):i<last?'c':'n'],key=J(u),pr=[...w].reverse().find(o=>o.p===x[1]&&o.path[o.path.length-1]===x[3]&&J(o.u)===key);if(pr)pr.path.push(x[4]);else w.push({p:x[1],u,path:[x[3],x[4]]});return}}
+  if(x=reL.exec(m)){const k=NK[x[2].toLowerCase()],o=B(x[3]).lost;(o[x[1]]??={})[k]=(o[x[1]][k]||0)+1;return}
+  if(x=reB.exec(m)){const k=NK[x[2].toLowerCase()],o=B(x[3]).lost[x[1]];if(o?.[k]&&--o[k]<1)delete o[k];return}
+  if(x=/^Losses in (.+?): (.*)$/.exec(m)){for(const q of x[2].split('; ')){const n=Object.values(P).map(z=>z[0]).find(n=>q.startsWith(n+' ')),u=n&&units(q.slice(n.length+1));if(u)plus(B(x[1]).lost[n]??={},u)}return}
+  if(x=reT.exec(m)){B(x[2]).end=x[1]+' took it'+(x[4]||'');return}
+  if(x=/^AA gun in (.+) rolled .*: (\d+) aircraft/.exec(m)){if(+x[2])B(x[1]).say.push(`AA shot down ${x[2]}`);return}
+  if(x=/^Bombing raid on (.+?): (?:.*?(\d+) shot down\. )?Damage (\d+)/.exec(m)){B(x[1]).say.push(`bombed for ${x[3]} damage${+x[2]?`, lost ${x[2]} to AA`:''}`);return}
+  if(x=/^Rocket from .+ hit (.+): rolled (\d+)/.exec(m)){B(x[1]).say.push(`rocket did ${x[2]} damage`);return}
+  if(x=/^(Attacking|Defending) battleship damaged in (.+)$/.exec(m)){B(x[2]).say.push(x[1].toLowerCase()+' battleship damaged');return}
+  if(x=/^Losses taken in (.+)$/.exec(m)){B(x[1]);return}
+  if(x=/^Battle in (.+?): /.exec(m)){B(x[1]);return}
+  if(/^(Rolled |Bombardment of|Skipped losses|Bought a researcher|Cancelled|Game started|Ended turn)/.test(m))return;
+  if(x=/^Placed (.+)$/.exec(m)){for(const q of x[1].split('; ')){const z=/^(.+) in ([^,]+)$/.exec(q),u=z&&units(z[1]);if(u)plus(put[z[2]]??={},u)}return}
+  if(x=/^Collected (.+?) and ended turn$/.exec(m)){inc.push(x[1]);return}if(x=/^Objective bonus (.+)$/.exec(m)){inc.push(x[1]+' bonus');return}
+  if(x=/^Bought (.+)$/.exec(m)){buy.push(x[1]);return}
+  if(/^(Research rolled|Discovered|Repaired|China gets)/.test(m)){buy.push(m);return}
+  oth.push(m)});
+ const mine=P[g[0].p]?.[0],lines=w=>{const M=new Map();for(const o of w){const k=o.p+o.path.join('>');if(M.has(k))plus(M.get(k).u,o.u);else M.set(k,{...o,u:{...o.u}})}return[...M.values()].map(o=>`${o.p===mine?'':o.p+' '}${say(o.u)}: ${o.path.join(' → ')}`)};
+ const bl=[...bt].map(([t,o])=>{const q=Object.entries(o.lost).filter(([,u])=>Object.keys(u).length).map(([n,u])=>`${n} lost ${say(u)}`);return`${t}: ${[...o.say,...q,o.end].filter(Boolean).join('. ')||'no losses'}`});
+ return[['Bought',buy],['Combat moves',lines(mv.c)],['Battles',bl],['Noncombat moves',lines(mv.n)],['Placed',Object.entries(put).map(([t,u])=>`${say(u)} in ${t}`)],['Income',inc.length?[inc.join(', ')]:[]],['Other',oth]].filter(x=>x[1].length)}
+function logs(){const R=new Map();for(const l of S.log){if(!R.has(l.r))R.set(l.r,new Map());const c=R.get(l.r);if(!c.has(l.p))c.set(l.p,[]);c.get(l.p).push(l)}
+ let first=true;const h=[...R].map(([r,c])=>`<h3>Round ${+r}</h3>`+[...c].map(([p,g])=>{const k=r+p,o=lop.has(k)?lop.get(k):first,d=lde.has(k);first=false;
+  return`<details data-lk="${esc(k)}" ${o?'open':''} style="--c:${P[p]?.[1]||'#ccc'}"><summary><b>${esc(P[p]?.[0]||'')}</b></summary>${o?`<dl>${digest(g).map(([n,l])=>`<dt>${n}</dt>${l.map(x=>`<dd>${esc(x)}</dd>`).join('')}`).join('')||'<dd>Nothing yet</dd>'}</dl><button data-ld="${esc(k)}">${d?'Hide details':'Show details'}</button>${d?`<ul>${g.map(l=>`<li>${esc(l.m)}</li>`).join('')}</ul>`:''}`:''}</details>`}).join('')).join('')||'<p class="dim">Moves will be listed here.</p>';
  if(h!==logH){logH=h;const y=$('log').scrollTop;$('log').innerHTML=h;$('log').scrollTop=y}}
-$('log').addEventListener('click',e=>{const d=e.target.closest('summary')?.parentElement;if(d)lop.set(d.dataset.lk,!d.open)});
+$('log').addEventListener('click',e=>{const k=e.target.dataset.ld;if(k){lde.has(k)?lde.delete(k):lde.add(k);logs();return}const d=e.target.closest('summary')?.parentElement;if(d){e.preventDefault();lop.set(d.dataset.lk,!d.open);logs()}});
 let qp=null,qt=null;
 const tab=n=>{document.documentElement.dataset.tab=n;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.tb===n)};
 $('tabs').onclick=e=>{const n=e.target.dataset.tb;if(!n)return;tab(n);document.querySelector('aside').scrollTop=0;if(n==='map'&&sel){const c=T[sel].c;requestAnimationFrame(()=>fit(c[0]-350,c[1]-250,700,500))}};
