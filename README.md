@@ -12,7 +12,11 @@ An unofficial fan-made tracker for playing Axis & Allies: Anniversary Edition wi
 
 ## Play
 
-Open the site, choose a scenario, then press **Copy invite link** and send it. Anyone with that link can change the board, so share it only with your players.
+1. Open the site and press **Start a new game as game master**. Choose a setup and a game code.
+2. Send your players the site address and the code.
+3. Players pick open countries, or the game master assigns them. Then the game master starts the game.
+
+Players can act on their own countries' turns. Game masters can edit everything. These limits are enforced by the page, not by the database, so share the code only with people you trust.
 
 ## Credits
 
