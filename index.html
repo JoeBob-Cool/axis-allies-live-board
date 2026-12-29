@@ -78,7 +78,8 @@ aside{width:auto;border:0;flex:1}#ban{display:none}
 <aside><section id="qk"></section><section id="tu"></section><section id="ts"></section>
 <section class="mr"><h2>Money and income</h2><div id="mo"></div></section>
 <section class="mr"><h2>Dice roller</h2><div id="dr" style="margin-top:6px"></div></section>
-<section class="mr"><h2>Notes</h2><p class="dim">Tech, damaged battleships, factory damage.</p><textarea id="notes" aria-label="Notes"></textarea></section>
+<section class="mr" id="tk"></section>
+<section class="mr"><h2>Notes</h2><p class="dim">Damaged battleships, house rules, reminders.</p><textarea id="notes" aria-label="Notes"></textarea></section>
 <section class="mr"><h2>Move log</h2><ol id="log"></ol></section>
 <section class="mr"><div class="row"><button id="iv" class="go">Copy invite</button><button id="ru"></button><button id="ng">New game</button><button id="cp">Copy backup</button><button id="rs">Restore backup</button></div><p class="dim">Map outlines and unit icons come from the open-source TripleA project.</p></section></aside></main><div id="dest"></div><nav id="tabs"><button data-tb="quick">Move</button><button data-tb="map">Map</button><button data-tb="turn">Turn</button><button data-tb="more">Money</button></nav>
 <div id="gh" hidden></div><div id="toast" role="alert" hidden></div><div id="gate"><div class="card"><div id="v-join" hidden><h1>Join the board</h1><p class="dim">Get the game code from your game master.</p><form id="gj"><label>Your name<input id="gn" maxlength="24" autocomplete="nickname"></label><label>Game code<input id="gc" class="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><label id="gxl" hidden>Rejoin key<input id="gx" class="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p id="gm1" class="er" role="alert"></p><button class="go" id="gb">Join game</button></form><button id="g2" class="alt">Start a new game as game master</button></div>
@@ -87,9 +88,9 @@ aside{width:auto;border:0;flex:1}#ban{display:none}
 <dialog id="no"><h2 id="nh"></h2><p id="nm"></p><div class="row"><button class="go" id="nn">OK</button><button id="ny"></button></div></dialog>
 <dialog id="bb"><div id="bi"></div></dialog><dialog id="hm"><h2 id="ht"></h2><div class="dst" id="hb" style="margin-top:14px"></div><button id="hx">Cancel</button></dialog><dialog id="dlg"><h2>Start a game</h2><p class="dim">This replaces the current board for everyone. Players keep their countries. Copy a backup first if you want to keep this game.</p><button class="big" data-s="1941"><b>Spring 1941</b>Germany goes first. Axis hold 6 victory cities, Allies 12.</button><button class="big" data-s="1942"><b>Spring 1942</b>Japan goes first. Axis hold 8 victory cities, Allies 10.</button><button id="dc">Cancel</button></dialog>
 <dialog id="rd2"><h2>Restore a backup</h2><p class="dim">Paste the text from Copy backup. This replaces the current board.</p><textarea id="rt" aria-label="Backup text"></textarea><p id="re" role="alert"></p><div class="row"><button class="go" id="ro">Restore</button><button id="rc">Cancel</button></div></dialog>
-<script src="config.js?v=4"></script>
-<script src="cloud.js?v=4"></script>
-<script src="map.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="cloud.js?v=5"></script>
+<script src="map.js?v=5"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JSON.stringify,cl=o=>JSON.parse(J(o));
@@ -125,7 +126,7 @@ const hostSea=(t,sd)=>has(t,other(sd),WAR)>0;
 const enemyLand=(t,sd)=>!!S.own[t]&&side(S.own[t])!==sd;
 const friend=(t,sd)=>!!S.own[t]&&side(S.own[t])===sd&&!has(t,other(sd),FIGHT);
 const canal=(a,b,sd)=>{const e=[parseInt(a),parseInt(b)].sort((x,y)=>x-y).join(),n=e==='15,34'?['Egypt','Trans-Jordan']:e==='19,20'?['Panama']:null;return!n||n.every(t=>side(o0(t))===sd)};
-function reach(src,p,k){const sd=side(p),ph=S.phase,m=U[k][5],R={[src]:{d:0}};let q=[src];
+function reach(src,p,k,m=mvOf(p,k)){const sd=side(p),ph=S.phase,R={[src]:{d:0}};let q=[src];
  for(let d=1;d<=m&&q.length;d++){const nx=[];for(const a of q)for(const b of T[a].a){if(R[b]||T[b].x)continue;
   if(isA(k)){if(p==='C'&&!CN.has(b))continue;R[b]={d,from:a};nx.push(b);continue}
   if(isS(k)){if(!T[b].w||!canal(a,b,sd))continue;R[b]={d,from:a};if(k==='submarine'?!has(b,other(sd),['destroyer']):!hostSea(b,sd))nx.push(b);continue}
@@ -138,7 +139,7 @@ let LC={};
 function landing(p,k){const key=p+k;if(LC[key])return LC[key];const sd=side(p),D={};let q=[];
  for(const t of TK)if(!T[t].w&&!T[t].x&&o0(t)&&side(o0(t))===sd&&friend(t,sd)&&(p!=='C'||CN.has(t))){D[t]=0;q.push(t)}
  if(k==='fighter')for(const t of TK)if(T[t].w&&has(t,sd,['carrier'])){const go=S.u[t][p]?.carrier&&S.phase===1?reach(t,p,'carrier'):{[t]:1};for(const z in go)if(D[z]==null&&!hostSea(z,sd)){D[z]=0;q.push(z)}}
- for(let d=1;q.length&&d<7;d++){const n=[];for(const a of q)for(const b of T[a].a)if(D[b]==null&&!T[b].x){D[b]=d;n.push(b)}q=n}
+ for(let d=1;q.length&&d<9;d++){const n=[];for(const a of q)for(const b of T[a].a)if(D[b]==null&&!T[b].x){D[b]=d;n.push(b)}q=n}
  return LC[key]=D}
 const usedOf=(t,p,k)=>{const n=S.u[t]?.[p]?.[k]||0,m=(S.mv?.[t]?.[p]?.[k]||[]).slice(0,n);return[...m,...Array(n-m.length).fill(0)].sort((a,b)=>b-a)};
 const setUsed=(t,p,k,l)=>{S.mv??={};const a=(S.mv[t]??={})[p]??={};a[k]=l.filter(x=>x>0);if(!a[k].length)delete a[k]};
@@ -166,12 +167,14 @@ function check(src,p,i0,t,RC={}){const c=cur(),sd=side(p),ph=S.phase,W=T[t].w,w=
   if(k==='factory')return no("Factories can't move.");
   const nm1=U[k][1];
   if(k==='aaGun'&&ph===1&&!w)return no('AA guns only move in step 4, Noncombat moves.');
-  const R=RC[k]??=reach(src,p,k),g=R[t];
+  const M=mvOf(p,k,!w&&!W?i:null);
+  if(ph===1&&k==='infantry'&&!w&&!W&&i.bomber&&tc(p,'par')&&(RC.inf??=reach(src,p,k,M),!RC.inf[t])){if(i.infantry>i.bomber)return no('Each bomber carries one infantry.');if(!enemyLand(t,sd))return no('Paratroopers have to drop into enemy territory.');if(!(RC.jump??=jump(src,p))[t])return no('Paratroopers have to stop in the first enemy territory they reach.');plan.push({k,q:i[k],set:99,d:0,ok:x=>x===0});continue}
+  const R=RC[k+M]??=reach(src,p,k,M),g=R[t];
   if(isL(k)&&W&&p==='C')return no("Chinese units can't board transports.");
   if(p==='C'&&!CN.has(t))return no('Chinese units have to stay in China.');
   if(isS(k)&&!W)return no("Ships can't move onto land.");
-  if(!g)return no(isL(k)&&ph===3&&!W&&!friend(t,sd)?'You can only enter friendly territory in noncombat moves.':`${P[p][0]}'s ${nm1} can't reach ${nm(t)}. They move ${U[k][5]} ${U[k][5]>1?'spaces':'space'}, and enemies, canals or coastlines may be in the way.`);
-  const M=U[k][5],pl={k,q:i[k],d:g.d};
+  if(!g)return no(isL(k)&&ph===3&&!W&&!friend(t,sd)?'You can only enter friendly territory in noncombat moves.':`${P[p][0]}'s ${nm1} can't reach ${nm(t)}. They move ${M} ${M>1?'spaces':'space'}, and enemies, canals or coastlines may be in the way.`);
+  const pl={k,q:i[k],d:g.d};
   if(isL(k)){
    if(W){if(hostSea(t,sd))return no('Troops can’t load in a sea zone with enemy warships.');pl.ok=x=>x===0;pl.set=50}
    else if(w){if(hostSea(src,sd))return no('Win the sea battle before landing troops.');pl.ok=x=>x!==99;pl.set=99}
@@ -188,7 +191,7 @@ function check(src,p,i0,t,RC={}){const c=cur(),sd=side(p),ph=S.phase,W=T[t].w,w=
   plan.push(pl)}
  if(W&&!w&&land.length){const sum=ks=>has(t,sd,ks)+ks.reduce((a,k)=>a+(i[k]||0),0),n=has(t,sd,['transport']);if(!n)return no('There’s no transport there. Move one in first.');
   if(sum(['infantry','artillery','armour','aaGun'])>2*n||sum(['artillery','armour','aaGun'])>n)return no('No room. A transport carries one infantry plus one other land unit.')}
- for(const x of plan){const fit=usedOf(src,p,x.k).filter(x.ok).length;if(fit<x.q){const fresh=usedOf(src,p,x.k).filter(u=>u+(x.d||0)<=U[x.k][5]).length;return no(x.why&&fresh>=x.q?x.why:fit?`Only ${fit} of those ${U[x.k][1]} can still move that far this turn.`:`${P[p][0]}'s ${U[x.k][1]} in ${nm(src)} have already used their move this turn.`)}}
+ for(const x of plan){const fit=usedOf(src,p,x.k).filter(x.ok).length;if(fit<x.q){const fresh=usedOf(src,p,x.k).filter(u=>u+(x.d||0)<=mvOf(p,x.k,i)).length;return no(x.why&&fresh>=x.q?x.why:fit?`Only ${fit} of those ${U[x.k][1]} can still move that far this turn.`:`${P[p][0]}'s ${U[x.k][1]} in ${nm(src)} have already used their move this turn.`)}}
  return{i,plan,ally,blitz:[...blitz]}}
 const legal=(src,p,i)=>{const RC={};return TK.filter(t=>t!==src&&!T[t].x&&!check(src,p,i,t,RC).err)};
 function ask(h,m,b,fn){$('ny').hidden=!b;$('nh').textContent=h;$('nm').textContent=m;$('ny').textContent=b;$('ny').onclick=()=>{$('no').close();fn()};$('no').showModal()}
@@ -198,6 +201,32 @@ function takeT(t,p,quiet){const o=S.own[t],org=T[t].o;if(!o||(p==='C'||CN.has(t)
  const m=`${P[to][0]} took ${t} from ${P[o][0]}${cash?`, with ${cash} IPCs from the capital`:''}`;if(!quiet)S.log.unshift({r:S.round,p:cur(),m});return m}
 const openT=c=>TK.filter(t=>S.own[t]&&!(t==='Kwangtung'&&!S.u[t]?.[c])&&!foes(t)&&side(S.own[t])!==side(c)&&[c,...(c==='A'?['C']:[])].some(p=>S.u[t]?.[p]&&Object.keys(S.u[t][p]).some(k=>U[k][6]==='l')));
 const stranded=c=>{const sd=side(c),o=[];for(const t of TK){const a=S.u[t]?.[c];if(!a)continue;if(T[t].w){const x=Math.min(a.fighter||0,Math.max(0,has(t,sd,['fighter'])-2*has(t,sd,['carrier'])));if(x)o.push([t,'fighter',x]);if(a.bomber)o.push([t,'bomber',a.bomber])}else if(!friend(t,sd)||side(o0(t))!==sd)for(const k of['fighter','bomber'])if(a[k])o.push([t,k,a[k]])}return o};
+
+// research and development
+const TC={art:['Advanced artillery','Each artillery supports two infantry.'],rok:['Rockets','Each AA gun can hit a factory within 3 spaces in step 3.'],par:['Paratroopers','A bomber can carry one infantry in combat moves. Pick both together.'],ifp:['Increased factory production','Factories worth 3 or more build 2 extra units, and repairs cost half.'],bon:['War bonds','Rolls one die for extra IPCs at the end of each turn.'],mec:['Mechanized infantry','Infantry can move 2 spaces when moved together with a tank.'],
+sub:['Super submarines','Submarines attack at 3.'],jet:['Jet fighters','Fighters attack at 4.'],shp:['Improved shipyards','Ships cost less.'],rad:['Radar','AA guns hit on 1 or 2.'],lra:['Long-range aircraft','Fighters move 6 and bombers move 8.'],hvy:['Heavy bombers','Bombers roll two dice and keep the best.']};
+const CH=[['art','rok','par','ifp','bon','mec'],['sub','jet','shp','rad','lra','hvy']],SHIP={battleship:17,carrier:11,cruiser:10,destroyer:7,transport:6,submarine:5};
+const techOn=()=>S.tech0!==0,tc=(p,x)=>techOn()&&!!S.tech?.[p]?.includes(x);
+const cost=(p,k)=>tc(p,'shp')&&SHIP[k]||U[k][2];
+const atk=(p,k)=>k==='submarine'&&tc(p,'sub')?3:k==='fighter'&&tc(p,'jet')?4:U[k][3];
+const mvOf=(p,k,i)=>U[k][5]+(isA(k)&&tc(p,'lra')?2:0)+(k==='infantry'&&i&&(i.armour||0)>=i.infantry&&tc(p,'mec')?1:0);
+const tkey=()=>S.round+'-'+S.turn,TT=()=>S.tt?.k===tkey()?S.tt:{k:'',raid:{},gun:[],hit:[]},TW=()=>S.tt?.k===tkey()?S.tt:S.tt={k:tkey(),raid:{},gun:[],hit:[]};
+const dmg=t=>S.dmg?.[t]||0,room=(t,p)=>{const v=T[t].v||0;return Math.max(0,v+(v>2&&tc(p,'ifp')?2:0)-dmg(t))};
+const hurt=(t,n)=>{const q=Math.min(n,2*(T[t].v||0)-dmg(t));(S.dmg??={})[t]=dmg(t)+q;return q};
+const isFac=t=>Object.values(S.u[t]||{}).some(o=>o.factory);
+const within3=a=>{const D={[a]:0};let q=[a];for(let d=1;d<4;d++){const n=[];for(const x of q)for(const y of T[x].a)if(D[y]==null&&!T[y].x){D[y]=d;n.push(y)}q=n}return D};
+const rockets=c=>{if(!tc(c,'rok'))return[];const y=TT(),o=[];for(const a of TK)if(!T[a].w&&S.u[a]?.[c]?.aaGun&&!y.gun.includes(a)){const D=within3(a);for(const t in D)if(enemyLand(t,side(c))&&isFac(t)&&!y.hit.includes(t)&&dmg(t)<2*(T[t].v||0))o.push([a,t])}return o};
+const raids=c=>TK.filter(t=>S.u[t]?.[c]?.bomber&&!T[t].w&&enemyLand(t,side(c))&&isFac(t)&&!TT().raid[t]&&!(S.bt?.t===t));
+const aaHit=(t,sd)=>PK.some(p=>side(p)===sd&&S.u[t]?.[p]?.aaGun&&tc(p,'rad'))?2:1;
+const idle=t=>TT().raid[t]&&!num(t,side(cur()),1,FIGHT),fightsNow=()=>TK.filter(t=>foes(t)&&!idle(t));
+// a paratrooper's bomber has to stop in the first hostile territory
+const jump=(src,p)=>{const sd=side(p),m=mvOf(p,'bomber'),R={[src]:1};let q=[src];for(let d=1;d<=m;d++){const n=[];for(const a of q)for(const b of T[a].a)if(!R[b]&&!T[b].x){R[b]=1;if(T[b].w||friend(b,sd))n.push(b)}q=n}return R};
+function techUI(c){if(!techOn())return'';const n=S.rs?.[c]||0,y=TT(),b=S.brk?.[c],own=S.tech?.[c]||[],w=TK.filter(t=>S.own[t]===c&&dmg(t));let h='';
+ if(b)h+=`<p style="color:#a5281b;font-weight:700">Breakthrough! Pick a chart. A die decides which tech you get.</p>${CH.map((l,i)=>`<p><button class="go" data-a="chart" data-n="${i}" data-k="ch${i}" ${l.every(x=>own.includes(x))?'disabled':''} style="width:100%;height:auto">Chart ${i+1}: ${l.map(x=>TC[x][0]).join(', ')}</button></p>`).join('')}`;
+ else h+=`<div class="pl" style="grid-template-columns:minmax(0,1fr) 40px 24px 40px auto"><span><b>Researchers</b><br><span class="dim">5 IPCs each, a 6 is a breakthrough</span></span><button data-a="rs" data-n="-1" data-k="rs-" ${y.rsn>0&&!y.rolled?'':'disabled'} aria-label="One less researcher">−</button><b style="text-align:center">${n}</b><button data-a="rs" data-n="1" data-k="rs+" ${S.ipc[c]>=5&&!y.rolled&&!lostCap(c)&&own.length<12?'':'disabled'} aria-label="Buy a researcher">+</button><button data-a="rroll" data-k="rroll" ${n&&!y.rolled&&!lostCap(c)?'':'disabled'}>${y.rolled?'Rolled':'Roll'}</button></div>`;
+ return`<details ${n||b||y.rolled?'open':''} style="border:1px solid var(--line);border-radius:6px;padding:4px 10px;margin-bottom:8px"><summary>Research (optional)</summary>${h}</details>`+(w.length?'':'')}
+const fixUI=c=>TK.filter(t=>S.own[t]===c&&dmg(t)&&isFac(t)).map(t=>`<p class="row" style="flex-wrap:nowrap"><span style="flex:1"><b>${nm(t)}</b> factory has ${dmg(t)} damage</span><button data-a="fix" data-w="${t}" data-n="1" ${S.ipc[c]>0?'':'disabled'}>Repair ${tc(c,'ifp')?2:1} for 1 IPC</button></p>`).join('');
+function techList(){const G=gm();$('tk').hidden=!techOn()&&!G;if($('tk').hidden)return;const h=`<h2>Tech</h2>${techOn()?PK.filter(p=>p!=='C').map(p=>`<div style="margin-top:8px">${tag(p)}</div>${(S.tech?.[p]||[]).map(x=>`<p style="font-size:15px"><b>${TC[x][0]}.</b> ${TC[x][1]}</p>`).join('')||'<p class="dim">None yet</p>'}`).join(''):'<p class="dim">Tech is turned off for this game.</p>'}${G?`${techOn()?`<div class="row" style="margin-top:8px"><select id="tp" aria-label="Country">${PK.filter(p=>p!=='C').map(p=>`<option value="${p}">${P[p][0]}</option>`).join('')}</select><select id="tx" aria-label="Tech">${CH.flat().map(x=>`<option value="${x}">${TC[x][0]}</option>`).join('')}</select><button data-a="give">Add or remove</button></div>`:''}<p><button data-a="t0">${techOn()?'Turn tech off':'Turn tech on'}</button></p>`:''}`;if(h!==techList.h||!$('tk').innerHTML){techList.h=h;$('tk').innerHTML=h}}
 // saving and live sync
 let busy=false,again=false,mineId='',ackId='',lt;
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(lt);lt=setTimeout(()=>$('toast').hidden=true,9000)};let ct;
@@ -282,17 +311,17 @@ function draw(){if(!S)return;LC={};$('ru').hidden=$('ng').hidden=$('rs').hidden=
  const c=cur(),or=SC[S.sc].order;$('rd').textContent=S.sc+', round '+S.round;
  $('pow').innerHTML=or.map((p,i)=>`<span class="${i===S.turn?'on':''}" style="background:${P[p][1]};color:#111">${innerWidth>820?i+1+'. ':''}${P[p][0]}</span>`).join('');
  $('ph').innerHTML=PH.map((x,i)=>`<button data-k="ph${i}" data-ph="${i}" class="${i===S.phase?'on':i<S.phase?'dn':''}">${i<S.phase?'✓':i+1+'.'} ${x}</button>`).join('');
- $('next').textContent=S.phase<5?['Done buying','Done with combat moves','Done with battles','Done moving','Done placing'][S.phase]:(S.got?'End turn':`Collect ${inc(c)} and end turn`);
+ $('next').textContent=S.phase<5?['Done buying','Done with combat moves','Done with battles','Done moving','Done placing'][S.phase]:(S.got?'End turn':`Collect ${inc(c)}${tc(c,'bon')?' + bonds':''} and end turn`);
  $('undo').disabled=!undo.length;$('ru').textContent=rulesOn()?'Rules: on':'Rules: off';
  let x=0,a=0;for(const t of TK)if(T[t].vc)side(S.own[t])==='x'?x++:a++;$('vc').textContent=`Victory cities: Axis ${x}, Allies ${a}`;
  const l0=S.log[0];$('last').hidden=!l0||!!pick;if(l0)$('last').textContent='Latest: '+l0.m;$('ban').hidden=!pick;if(pick)$('bt').textContent=`${say(pick.i)} ${pick.src==='@'?'to place':'leaving '+nm(pick.src)}. Click more units to add them, then click where they go.`;
- terr();turn(c);quick(c);board();lobby();$('dr').innerHTML=roller();
+ terr();turn(c);quick(c);board();lobby();$('dr').innerHTML=roller();techList();
  $('mo').innerHTML=`<table><tr><th>Power</th><th>IPCs in hand</th><th>Income</th></tr>${PK.filter(p=>p!=='C').map(p=>`<tr><td>${tag(p)}</td><td><input type="number" min="0" data-ipc="${p}" data-k="ipc${p}" value="${+S.ipc[p]||0}" ${gm()?'':'disabled'} aria-label="${P[p][0]} IPCs"></td><td>${inc(p)}</td></tr>`).join('')}</table>`;
  if(document.activeElement!==$('notes'))$('notes').value=S.notes||'';
  $('log').innerHTML=S.log.map(l=>`<li>R${+l.r} ${esc(P[l.p]?.[0]||'')}: ${esc(l.m)}</li>`).join('')||'<li>Moves will be listed here.</li>';
  if(f)document.querySelector(`[data-k="${f}"]`)?.focus()}
 function rows(where,p){const o=where==='@'?S.pool[p]:S.u[where][p];return UK.filter(k=>o[k]).map(k=>{const m=pick&&pick.src===where&&pick.p===p?pick.i[k]||0:0,q=`data-w="${esc(where)}" data-p="${p}" data-u="${k}"`,g=U[k];
- return`<div class="u ${m?'pk':''}"><button class="m" ${q} data-a="mv" data-k="mv${p}${k}" ${k==='factory'&&where!=='@'?'disabled':''}>${ico(p,k)}<span>${o[k]} ${o[k]>1?g[1]:g[0]}<small>${m?`Moving ${m} of ${o[k]}`:g[6]==='e'?'':(where!=='@'&&usedOf(where,p,k).filter(x=>x>=g[5]).length?`${usedOf(where,p,k).filter(x=>x>=g[5]).length} already moved`:`Attack ${g[3]}, defend ${g[4]}, move ${g[5]}`)}</small></span></button><button ${q} data-a="all" data-k="al${p}${k}" ${k==='factory'&&where!=='@'?'disabled':''}>All</button><button class="n" ${q} data-a="less" data-k="le${p}${k}" aria-label="Remove one ${g[0]}">−</button><button class="n" ${q} data-a="more" data-k="mo${p}${k}" aria-label="Add one ${g[0]}">+</button></div>`}).join('')}
+ return`<div class="u ${m?'pk':''}"><button class="m" ${q} data-a="mv" data-k="mv${p}${k}" ${k==='factory'&&where!=='@'?'disabled':''}>${ico(p,k)}<span>${o[k]} ${o[k]>1?g[1]:g[0]}<small>${m?`Moving ${m} of ${o[k]}`:g[6]==='e'?'':(where!=='@'&&usedOf(where,p,k).filter(x=>x>=mvOf(p,k)).length?`${usedOf(where,p,k).filter(x=>x>=mvOf(p,k)).length} already moved`:`Attack ${atk(p,k)}, defend ${g[4]}, move ${mvOf(p,k)}`)}</small></span></button><button ${q} data-a="all" data-k="al${p}${k}" ${k==='factory'&&where!=='@'?'disabled':''}>All</button><button class="n" ${q} data-a="less" data-k="le${p}${k}" aria-label="Remove one ${g[0]}">−</button><button class="n" ${q} data-a="more" data-k="mo${p}${k}" aria-label="Add one ${g[0]}">+</button></div>`}).join('')}
 
 // battle board
 let ddo=false,bt=null,hand=false,dn=1,dv=3,lastD='';
@@ -300,9 +329,9 @@ const roller=()=>`<div class="row"><input type="number" data-dn min="1" max="40"
 const d6=()=>{let x;do x=crypto.getRandomValues(new Uint8Array(1))[0];while(x>251);return x%6+1};
 const inB=(t,k)=>!(k==='factory'||k==='aaGun'||T[t].w&&isL(k));
 const fights=(p,sd,at)=>at?p===cur()||(p==='C'&&cur()==='A'):side(p)===sd;
-const num=(t,sd,at,ks)=>PK.reduce((a,p)=>a+(fights(p,sd,at)?ks.reduce((b,k)=>b+(S.u[t]?.[p]?.[k]||0),0):0),0);
+const num=(t,sd,at,ks)=>PK.reduce((a,p)=>a+(fights(p,sd,at)?ks.reduce((b,k)=>b+(at&&k==='bomber'&&TT().raid[t]?0:S.u[t]?.[p]?.[k]||0),0):0),0);
 function sink(t,sd){if(!T[t].w)return;const n=has(t,sd,['transport']);let l=has(t,sd,['infantry','artillery','armour','aaGun'])-2*n,x=has(t,sd,['artillery','armour','aaGun'])-n;for(const k of['aaGun','artillery','armour','infantry'])for(const p of PK)while((k==='infantry'?l>0:x>0||l>0)&&side(p)===sd&&S.u[t]?.[p]?.[k]){chg(t,p,k,-1);l--;if(k!=='infantry')x--}}
-function groups(t,sd,at){const g={};let art=num(t,sd,at,['artillery']);for(const p of PK)if(S.u[t]?.[p]&&fights(p,sd,at))for(const k of UK){let n=S.u[t][p][k];if(!n||!inB(t,k))continue;const v=U[k][at?3:4];if(at&&k==='infantry'){const b=Math.min(n,art);art-=b;if(b)(g[2]??=[]).push([p,k,b]);n-=b;if(!n)continue}(g[v]??=[]).push([p,k,n])}return g}
+function groups(t,sd,at){const g={};let art=num(t,sd,at,['artillery'])*(at&&tc(cur(),'art')?2:1);for(const p of PK)if(S.u[t]?.[p]&&fights(p,sd,at))for(const k of UK){let n=S.u[t][p][k];if(!n||!inB(t,k)||(at&&k==='bomber'&&TT().raid[t]))continue;const v=at?atk(p,k):U[k][4];if(at&&k==='infantry'){const b=Math.min(n,art);art-=b;if(b)(g[2]??=[]).push([p,k,b]);n-=b;if(!n)continue}(g[v]??=[]).push([p,k,n])}return g}
 addEventListener('change',e=>{const d=e.target.dataset;if(d?.dn!=null){dn=Math.min(40,Math.max(1,Math.round(+e.target.value)||1));e.target.value=dn}if(d?.dv!=null)dv=+e.target.value});
 addEventListener('click',e=>{if(!e.target.closest?.('[data-rd]')||!S)return;const l=Array.from({length:dn},d6),h=l.filter(x=>x<=dv).length;lastD=l.map(x=>`<span class="die ${x<=dv?'h':''}">${x}</span>`).join('')+` <b>${h} ${h===1?'hit':'hits'}</b>`;commit(`Rolled ${l.join(' ')} on ${dv} or less: ${h} ${h===1?'hit':'hits'}`,()=>{},'a')});
 function board(){if(!$('bb').open&&!bt)return;const t=bt;if(!t)return;const as=side(cur()),ds=other(as),B=S.bt?.t===t?S.bt:null,na=num(t,as,1,UK.filter(k=>inB(t,k))),nd=has(t,ds,UK.filter(k=>inB(t,k)));
@@ -319,9 +348,9 @@ $('bb').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d||!bt)retur
  if(d.bl){const[p,k,z]=d.bl.split(',');commit(`${P[p][0]} lost 1 ${U[k][0]} in ${nm(t)}`,()=>lose(p,k,z),'p:'+p)}
  if(d.ab)commit(`${d.ab==='a'?'Attacking':'Defending'} battleship damaged in ${nm(t)}`,()=>{S.bt[d.ab==='a'?'oa':'od']--},'a');
  if(d.bk){commit('',()=>{takeT(t,cur());S.last=t});$('bb').close()}
- if(d.bf){const n=num(t,as,1,['fighter','bomber']),l=Array.from({length:n},d6),h=l.filter(x=>x===1).length;commit(`AA gun in ${nm(t)} rolled ${l.join(' ')}: ${h} aircraft shot down`,()=>{S.aaf=t+S.round+S.turn;let q=h;for(const k of['fighter','bomber'])for(const p of PK)while(q&&fights(p,as,1)&&S.u[t]?.[p]?.[k]){chg(t,p,k,-1);q--}},'a')}
- if(d.br){const roll=(sd,at)=>{const g=groups(t,sd,at),o={};let h=0;for(const v in g)if(+v){o[v]=Array.from({length:g[v].reduce((a,x)=>a+x[2],0)},d6);h+=o[v].filter(x=>x<=v).length}return[o,h]};const[ra,ha]=roll(as,1),[rd,hd]=roll(ds,0);commit(`Battle in ${nm(t)}: attackers hit ${ha}, defenders hit ${hd}`,()=>{S.bt={t,n:(B?.n||0)+1,ra,rd,ha,hd,oa:hd,od:ha};S.last=t},'a')}
- if(d.bc){const out=[];commit(`Losses taken in ${nm(t)}`,()=>{for(const[z,sd,at]of[['a',as,3],['d',ds,4]]){let q=S.bt[z==='a'?'oa':'od'];while(q>0){let best=null;for(const p of PK)if(S.u[t]?.[p]&&fights(p,sd,z==='a'))for(const k in S.u[t][p])if(inB(t,k)){const c=k==='transport'?99:U[k][2];if(!best||c<best[2])best=[p,k,c]}if(!best)break;lose(best[0],best[1],z);q--}S.bt[z==='a'?'oa':'od']=0}},'a')}};
+ if(d.bf){const n=num(t,as,1,['fighter','bomber']),l=Array.from({length:n},d6),h=l.filter(x=>x<=aaHit(t,ds)).length;commit(`AA gun in ${nm(t)} rolled ${l.join(' ')}: ${h} aircraft shot down`,()=>{S.aaf=t+S.round+S.turn;let q=h;for(const k of['fighter','bomber'])for(const p of PK)while(q&&fights(p,as,1)&&S.u[t]?.[p]?.[k]){chg(t,p,k,-1);q--}},'a')}
+ if(d.br){const roll=(sd,at)=>{const g=groups(t,sd,at),o={};let h=0;for(const v in g)if(+v){o[v]=g[v].flatMap(([p,k,n])=>Array.from({length:n},()=>at&&k==='bomber'&&tc(p,'hvy')?Math.min(d6(),d6()):d6()));h+=o[v].filter(x=>x<=v).length}return[o,h]};const[ra,ha]=roll(as,1),[rd,hd]=roll(ds,0);commit(`Battle in ${nm(t)}: attackers hit ${ha}, defenders hit ${hd}`,()=>{S.bt={t,n:(B?.n||0)+1,ra,rd,ha,hd,oa:hd,od:ha};S.last=t},'a')}
+ if(d.bc){const out=[];commit(`Losses taken in ${nm(t)}`,()=>{for(const[z,sd,at]of[['a',as,3],['d',ds,4]]){let q=S.bt[z==='a'?'oa':'od'];while(q>0){let best=null;for(const p of PK)if(S.u[t]?.[p]&&fights(p,sd,z==='a'))for(const k in S.u[t][p])if(inB(t,k)&&!(z==='a'&&k==='bomber'&&TT().raid[t])){const c=k==='transport'?99:U[k][2];if(!best||c<best[2])best=[p,k,c]}if(!best)break;lose(best[0],best[1],z);q--}S.bt[z==='a'?'oa':'od']=0}},'a')}};
 $('nn').onclick=()=>$('no').close();
 let qp=null,qt=null;
 const tab=n=>{document.documentElement.dataset.tab=n;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.tb===n)};
@@ -344,7 +373,7 @@ $('dest').onchange=e=>{if(e.target.value){hit(e.target.value);top0()}};
 $('qk').onclick=e=>{const d=(e.target.closest('button')||e.target).dataset;if(d.qp){qp=d.qp;draw()}if(d.back){sel=pick=null;draw();top0()}if(d.fr){sel=d.fr;addP=null;draw();top0()}if(d.pl){if(!may())return deny();commit('',()=>setPh(4));tabFor()}};
 tab('quick');
 function terr(){const t=sel;if(!t){$('ts').innerHTML='<p class="dim">Click any territory to see its units or remove losses.</p>';return}
- const q=T[t],o=S.own[t],u=S.u[t]||{},here=PK.filter(p=>u[p]);let h=`<div class="row"><h2>${nm(t)}</h2>${o?tag(o):''}</div><p class="dim">${[q.w?'':`Worth ${q.v||0} IPC${q.v===1?'':'s'}`,q.vc?'victory city':'',q.cap?P[q.cap][0]+' capital':''].filter(Boolean).join(', ')}</p>`;
+ const q=T[t],o=S.own[t],u=S.u[t]||{},here=PK.filter(p=>u[p]);let h=`<div class="row"><h2>${nm(t)}</h2>${o?tag(o):''}</div><p class="dim">${[q.w?'':`Worth ${q.v||0} IPC${q.v===1?'':'s'}`,q.vc?'victory city':'',q.cap?P[q.cap][0]+' capital':'',dmg(t)?`factory damage ${dmg(t)}`:''].filter(Boolean).join(', ')}</p>`;
  if(foes(t))h+='<p style="color:#a5281b;font-weight:700">Battle here.</p><p><button class="go" data-a="bb" data-k="bb">Open battle board</button></p>';
  else if(o){const c=here.filter(p=>side(p)!==side(o)&&Object.keys(u[p]).some(k=>U[k][6]==='l')),z=new Set(c);if(c.length&&q.o&&side(q.o)===side(c[0]))z.add(q.o);for(const p of z)h+=`<p><button class="go" data-a="cap" data-p="${p}" data-k="cap${p}">${P[p][0]} takes control</button></p>`}
  for(const p of here)h+=`<div class="row" style="margin-top:8px;justify-content:space-between">${tag(p)}<button data-a="take" data-w="${t}" data-p="${p}" data-k="tk${p}">Pick up all</button></div>`+rows(t,p);
@@ -359,14 +388,14 @@ const seas=()=>[...new Set(facs(cur()).flatMap(t=>T[t].a))].filter(t=>T[t].w).so
 const spots=()=>[...lands(),...(Object.keys(S.pool[cur()]||{}).some(k=>U[k][6]==='s')?seas():[])];
 const HOW=['Add what you want with +. You place it at the end of the turn.','Drag units on the map into enemy territory. Legal moves are outlined in white.','Open each fight, roll, and remove losses. Empty territories are taken for you.','Move units that did not fight. Drag them on the map, or tap units then a destination.','Pick a green spot, then place your units there.','Tick any objectives you met, then use the red button.'];
 function turn(c){const o=S.pool[c]||{};let h=(lostCap(c)?`<p><b>${P[c][0]} has lost its capital, so it can't buy, place or collect income until it's freed.</b></p>`:'');h+=`<div class="step"><h2>${P[c][0]}: ${PH[S.phase]}</h2>${may()?`<p>Step ${S.phase+1} of 6. ${HOW[S.phase]}</p>`:`<p>${esc(owner(c)?.name||"The game master")} is playing. Your moves unlock on your turn.</p>`}${mine(c)?'<p style="color:#ffd21f;font-weight:700">Your turn</p>':''}</div>`;
- if(S.phase===0){const sp=UK.reduce((a,k)=>a+(o[k]||0)*U[k][2],0);h+=`<div class="cart"><span>${+S.ipc[c]||0} IPCs left</span><span class="dim">${sp} spent</span></div><div class="buy">${UK.map(k=>`<div class="${o[k]?'on':''}">${ico(c,k)}${U[k][0]}<br>${U[k][2]} IPCs<div class="q"><button data-a="unbuy" data-u="${k}" data-k="ub${k}" ${o[k]?'':'disabled'} aria-label="One less ${U[k][0]}">−</button><b>${o[k]||0}</b><button data-a="buy" data-u="${k}" data-k="by${k}" ${S.ipc[c]<U[k][2]||lostCap(c)?'disabled':''} aria-label="Buy ${U[k][0]}">+</button></div></div>`).join('')}</div>`;
+ if(S.phase===0){h+=techUI(c)+fixUI(c);const sp=UK.reduce((a,k)=>a+(o[k]||0)*cost(c,k),0);h+=`<div class="cart"><span>${+S.ipc[c]||0} IPCs left</span><span class="dim">${sp} spent</span></div><div class="buy">${UK.map(k=>`<div class="${o[k]?'on':''}">${ico(c,k)}${U[k][0]}<br>${cost(c,k)} IPCs<div class="q"><button data-a="unbuy" data-u="${k}" data-k="ub${k}" ${o[k]?'':'disabled'} aria-label="One less ${U[k][0]}">−</button><b>${o[k]||0}</b><button data-a="buy" data-u="${k}" data-k="by${k}" ${S.ipc[c]<cost(c,k)||lostCap(c)?'disabled':''} aria-label="Buy ${U[k][0]}">+</button></div></div>`).join('')}</div>`;
   if(c==='A'){const n=TK.filter(t=>S.own[t]==='C').length>>1;h+=`<p><button data-a="chi" data-n="${n}" data-k="chi" ${S.chi===S.round?'disabled':''}>${S.chi===S.round?"China's infantry added":`Add China's ${n} free infantry`}</button></p>`}}
- if(S.phase===2){const fs=TK.filter(foes),op=openT(c);
+ if(S.phase===2){const fs=fightsNow(),op=openT(c);h+=rockets(c).map(([a,t])=>`<p><button data-a="rok" data-w="${t}" data-n="${a}" style="width:100%">Fire rocket from ${nm(a)} at ${nm(t)}</button></p>`).join('')+raids(c).map(t=>`<p><button data-a="raid" data-w="${t}" style="width:100%">Bomb the factory in ${nm(t)} with ${S.u[t][c].bomber} ${S.u[t][c].bomber>1?'bombers':'bomber'}</button></p>`).join('');
   h+=fs.map(t=>`<p><button data-a="see" data-w="${t}" style="width:100%;text-align:left"><b>${nm(t)}</b><br><span class="dim">${PK.filter(p=>S.u[t][p]).map(p=>P[p][0]+' '+say(S.u[t][p])).join(' against ')}</span></button></p>`).join('')+op.map(t=>`<p><button class="go" data-a="cap" data-w="${t}" data-p="${c}" style="width:100%">Take ${nm(t)}, no defenders left</button></p>`).join('')||'<p>No battles to settle.</p>'}
  if(S.phase===4){const L=lands(),Q=seas(),all=['C',c].filter(p=>S.pool[p]);
   if(!L.includes(dl))dl=L[0]||null;if(!Q.includes(ds))ds=Q[0]||null;
   if(!all.length)h+='<p>Everything is placed.</p>';else{
-   const ship=!!ds&&Object.keys(o).some(k=>U[k][6]==='s'),chip=(t,on)=>`<button data-a="dst" data-w="${t}" data-k="ds${t}" class="${on?'on':''}" style="background:${T[t].w?'#cfe2ea':P[S.own[t]][1]}">${nm(t)}${T[t].w||S.own[t]==='C'?'':`<small>${S.placed?.[t]||0} of ${T[t].v||0} placed</small>`}</button>`;
+   const ship=!!ds&&Object.keys(o).some(k=>U[k][6]==='s'),chip=(t,on)=>`<button data-a="dst" data-w="${t}" data-k="ds${t}" class="${on?'on':''}" style="background:${T[t].w?'#cfe2ea':P[S.own[t]][1]}">${nm(t)}${T[t].w||S.own[t]==='C'?'':`<small>${S.placed?.[t]||0} of ${room(t,c)} placed</small>`}</button>`;
    h+=`<b>Place land and air units in</b><div class="dst">${L.map(t=>chip(t,t===dl)).join('')||'No factory. Use Add units instead.'}</div>`+(ship?`<b>Place ships in</b><div class="dst">${Q.map(t=>chip(t,t===ds)).join('')}</div>`:'');
    for(const p of all)h+=UK.filter(k=>S.pool[p][k]).map(k=>{const n=S.pool[p][k],t=U[k][6]==='s'?ds:(p==='C')===(S.own[dl]==='C')?dl:null,q=`data-p="${p}" data-u="${k}"`;return`<div class="pl">${ico(p,k)}<span><b>${n} ${n>1?U[k][1]:U[k][0]}</b><br><span class="dim">${k==='factory'?'Any territory you own':t?'to '+nm(t):p==='C'?'Pick a Chinese territory':U[k][6]==='s'?'No factory on the coast':'Pick a factory above'}</span></span>${k==='factory'?`<button data-a="all" data-w="@" ${q}>Choose</button>`:`<button data-a="put" data-n="1" ${q} data-k="p1${p}${k}" ${t?'':'disabled'}>Place 1</button>${n>1?`<button data-a="put" data-n="${n}" ${q} data-k="pa${p}${k}" ${t?'':'disabled'}>All ${n}</button>`:''}`}</div>`}).join('');
    if(all.length===1&&dl)h+=`<p><button class="go" data-a="putall" data-p="${all[0]}" data-k="pall" style="width:100%">Place everything${Object.keys(S.pool[all[0]]).some(k=>U[k][6]!=='s')?' in '+nm(dl):''}${ship?' and '+nm(ds):''}</button></p>`}}
@@ -378,17 +407,25 @@ document.querySelector('aside').addEventListener('click',e=>{const b=e.target.cl
  if(a==='see'){sel=w;bt=w;setTimeout(()=>$('bb').showModal());const q=T[w].c;fit(q[0]-350,q[1]-250,700,500);if(innerWidth<=820)tab('quick');draw();if(innerWidth>820)$('ts').scrollIntoView({block:'nearest'});else top0()}
  if(a==='dst'){T[w].w?ds=w:dl=w;draw()}
  if(a==='put'||a==='putall'){const h=S.pool[p]||{},g={};for(const k of a==='put'?[u]:Object.keys(h)){if(k==='factory')continue;const t=U[k][6]==='s'?ds:(p==='C')===(S.own[dl]==='C')?dl:null;if(t)(g[t]??={})[k]=a==='put'?Math.min(+n,h[k]):h[k]}
-  if(!Object.keys(g).length)return;const ad=Object.values(g).reduce((a,x)=>a+count(x),0),cp=S.own[dl]===p&&p!=='C'?T[dl].v||0:99,pt=()=>commit('Placed '+Object.entries(g).map(([t,i])=>say(i)+' in '+nm(t)).join('; '),()=>{S.placed??={};for(const t in g)for(const k in g[t]){chg('@',p,k,-g[t][k]);chg(t,p,k,g[t][k]);if(dl&&S.own[dl]===p)S.placed[dl]=(S.placed[dl]||0)+g[t][k];S.last=t}});
+  if(!Object.keys(g).length)return;const ad=Object.values(g).reduce((a,x)=>a+count(x),0),cp=S.own[dl]===p&&p!=='C'?room(dl,p):99,pt=()=>commit('Placed '+Object.entries(g).map(([t,i])=>say(i)+' in '+nm(t)).join('; '),()=>{S.placed??={};for(const t in g)for(const k in g[t]){chg('@',p,k,-g[t][k]);chg(t,p,k,g[t][k]);if(dl&&S.own[dl]===p)S.placed[dl]=(S.placed[dl]||0)+g[t][k];S.last=t}});
   if(rulesOn()&&(S.placed?.[dl]||0)+ad>cp)ask('Over the factory limit',`${nm(dl)} can place ${cp} units a turn, and ${S.placed?.[dl]||0} are already placed. Place fewer, or pick another factory.`,gm()?'Place anyway':'',pt);else if(rulesOn()&&p==='C'&&(S.u[dl]?.C?count(S.u[dl].C):0)>=3)ask('Too many Chinese units','New Chinese infantry can only go where there are fewer than three Chinese units.',gm()?'Place anyway':'',pt);else pt()}
- if(a==='unbuy')commit('',()=>{S.ipc[c]+=U[u][2];chg('@',c,u,-1)});
+ if(a==='unbuy')commit('',()=>{S.ipc[c]+=cost(c,u);chg('@',c,u,-1)});
  if(a==='mv'||a==='all'){const h=(w==='@'?S.pool:S.u[w])[p][u];if(!pick||pick.src!==w||pick.p!==p)pick={src:w,p,i:{}};const m=pick.i[u]||0;pick.i[u]=a==='all'?h:m>=h?0:m+1;if(!pick.i[u])delete pick.i[u];if(!Object.keys(pick.i).length)pick=null;draw()}
- if(a==='less'){pick=null;if(w==='@')commit(`Cancelled ${U[u][0]} purchase`,()=>{chg('@',p,u,-1);if(p!=='C')S.ipc[p]+=U[u][2]});else commit(`${P[p][0]} lost 1 ${U[u][0]} in ${nm(w)}`,()=>{chg(w,p,u,-1);if(u==='transport')sink(w,side(p))},'p:'+p)}
- if(a==='more'){if(w==='@'&&p!=='C'){if(S.ipc[p]<U[u][2])return;commit(`Bought ${U[u][0]}`,()=>{S.ipc[p]-=U[u][2];chg('@',p,u,1)})}else commit(`Added 1 ${P[p][0]} ${U[u][0]} ${w==='@'?'to place':'in '+nm(w)}`,()=>chg(w,p,u,1),'g')}
+ if(a==='less'){pick=null;if(w==='@')commit(`Cancelled ${U[u][0]} purchase`,()=>{chg('@',p,u,-1);if(p!=='C')S.ipc[p]+=cost(p,u)});else commit(`${P[p][0]} lost 1 ${U[u][0]} in ${nm(w)}`,()=>{chg(w,p,u,-1);if(u==='transport')sink(w,side(p))},'p:'+p)}
+ if(a==='more'){if(w==='@'&&p!=='C'){if(S.ipc[p]<cost(p,u))return;commit(`Bought ${U[u][0]}`,()=>{S.ipc[p]-=cost(p,u);chg('@',p,u,1)})}else commit(`Added 1 ${P[p][0]} ${U[u][0]} ${w==='@'?'to place':'in '+nm(w)}`,()=>chg(w,p,u,1),'g')}
  if(a==='add'){const q=$('ap').value;addP=q;commit(`Added 1 ${P[q][0]} ${U[u][0]} in ${nm(sel)}`,()=>chg(sel,q,u,1),'g')}
  if(a==='own'){const q=$('ap').value;addP=q;commit(`${nm(sel)} set to ${P[q][0]}`,()=>{S.own[sel]=q},'g')}
  if(a==='bb'){bt=w||sel;draw();$('bb').showModal()}
  if(a==='cap'){const t=w||sel;commit('',()=>{takeT(t,p);S.last=t})}
- if(a==='buy')commit('',()=>{S.ipc[c]-=U[u][2];chg('@',c,u,1)});
+ if(a==='rs'){if(+n>0&&S.ipc[c]<5)return;commit(+n>0?'Bought a researcher':'Cancelled a researcher',()=>{const y=TW();y.rsn=(y.rsn||0)+ +n;(S.rs??={})[c]=(S.rs[c]||0)+ +n;S.ipc[c]-=5*n})}
+ if(a==='rroll'){const q=S.rs?.[c]||0,l=Array.from({length:q},d6),w=l.includes(6);if(!q)return;commit(`Research rolled ${l.join(' ')}: ${w?'breakthrough!':'no luck, researchers stay'}`,()=>{TW().rolled=1;if(w){S.rs[c]=0;(S.brk??={})[c]=1}})}
+ if(a==='chart'){const l=CH[n],own=S.tech?.[c]||[];if(l.every(x=>own.includes(x)))return;let x;do x=l[d6()-1];while(own.includes(x));commit(`Discovered ${TC[x][0]}`,()=>{((S.tech??={})[c]??=[]).push(x);delete S.brk[c]})}
+ if(a==='fix'){if(S.ipc[c]<1)return;commit(`Repaired the factory in ${nm(w)}`,()=>{S.ipc[c]--;S.dmg[w]=Math.max(0,dmg(w)-(tc(c,'ifp')?2:1))})}
+ if(a==='rok'){const v=d6();commit(`Rocket from ${nm(n)} hit ${nm(w)}: rolled ${v}`,()=>{const y=TW();y.gun.push(n);y.hit.push(w);hurt(w,v);S.last=w})}
+ if(a==='raid'){const q=S.u[w][c].bomber,sd=side(c),aa=has(w,other(sd),['aaGun']),fl=aa?Array.from({length:q},d6):[],dn2=fl.filter(x=>x<=aaHit(w,other(sd))).length,l=Array.from({length:q-dn2},()=>tc(c,'hvy')?Math.max(d6(),d6()):d6()),v=count(l);commit(`Bombing raid on ${nm(w)}: ${aa?`AA rolled ${fl.join(' ')}, ${dn2} shot down. `:''}Damage ${v}`,()=>{TW().raid[w]=1;if(dn2)chg(w,c,'bomber',-dn2);hurt(w,v);S.last=w})}
+ if(a==='give'){const q=$('tp').value,x=$('tx').value,on=S.tech?.[q]?.includes(x);commit(`${P[q][0]} ${on?'lost':'got'} ${TC[x][0]}`,()=>{const l=((S.tech??={})[q]??=[]);on?l.splice(l.indexOf(x),1):l.push(x)},'g')}
+ if(a==='t0')commit(techOn()?'Tech turned off':'Tech turned on',()=>{S.tech0=techOn()?0:1},'g');
+ if(a==='buy')commit('',()=>{S.ipc[c]-=cost(c,u);chg('@',c,u,1)});
  if(a==='chi')commit(`China gets ${n} infantry`,()=>{S.chi=S.round;if(+n)chg('@','C','infantry',+n)});
  if(a==='obj')commit(`Objective bonus +${OBJ[c][n][0]}`,()=>{S.ipc[c]=(+S.ipc[c]||0)+OBJ[c][n][0];S.obj[n]=1})});
 document.querySelector('aside').addEventListener('change',e=>{const p=e.target.dataset.ipc;if(p){const v=Math.max(0,Math.round(+e.target.value)||0);commit(`${P[p][0]} IPCs set to ${v}`,()=>{S.ipc[p]=v},'g')}if(e.target.id==='ap'){addP=e.target.value;draw()}});
@@ -397,10 +434,10 @@ $('ph').onclick=e=>{const i=e.target.dataset.ph;if(i!=null&&S&&+i!==S.phase){if(
 function setPh(n){const from=S.phase,c=cur();if(from===0&&n>0){const o=S.pool[c];if(o&&S.bl!==c+S.round){S.bl=c+S.round;S.log.unshift({r:S.round,p:c,m:'Bought '+say(o)})}}S.bt=null;if(n===3&&from<3){for(const t of openT(c)){const p=[c,'C'].find(x=>S.u[t]?.[x]);takeT(t,p)}for(const t in S.mv||{})for(const p in S.mv[t])for(const k in S.mv[t][p])if(!isA(k))S.mv[t][p][k]=S.mv[t][p][k].map(x=>T[t].w&&isL(k)&&x===50?50:99)}S.phase=n}
 const tabFor=()=>{tab(S.phase===1||S.phase===3?'quick':'turn');sel=pick=null;draw();top0()};
 $('next').onclick=()=>{if(!S)return;if(!may())return deny();const c=cur(),go=()=>next();
- if(S.phase===2){const f=TK.filter(foes);if(f.length){ask('Battles still open',`Enemies are still together in ${f.map(nm).join(', ')}.`,'Continue anyway',go);return}}
+ if(S.phase===2){const f=fightsNow();if(f.length){ask('Battles still open',`Enemies are still together in ${f.map(nm).join(', ')}.`,'Continue anyway',go);return}}
  if(S.phase===3&&rulesOn()){const x=stranded(c);if(x.length){ask('Aircraft with nowhere to land',x.map(([t,k,n])=>`${n} ${n>1?U[k][1]:U[k][0]} in ${nm(t)}`).join(', ')+' will be lost if you go on. Land them first if you can.','Remove them and continue',()=>{commit('Lost stranded aircraft: '+x.map(([t,k,n])=>n+' '+U[k][0]).join(', '),()=>{for(const[t,k,n]of x)chg(t,c,k,-n)});go()});return}}
  go()};
-const next=()=>{if(!S)return;pick=null;const c=cur();if(S.phase<5)commit('',()=>setPh(S.phase+1));else commit(S.got?'Ended turn':`Collected ${inc(c)} IPCs and ended turn`,()=>{if(!S.got)S.ipc[c]=(+S.ipc[c]||0)+inc(c);S.phase=0;S.got=0;S.obj={};S.placed={};S.mv={};S.off={};S.bt=null;S.o0=cl(S.own);S.turn++;if(S.turn>5){S.turn=0;S.round++}});dl=ds=null;tabFor()};
+const next=()=>{if(!S)return;pick=null;const c=cur();if(S.phase<5)commit('',()=>setPh(S.phase+1));else{const wb=!S.got&&tc(c,'bon')&&!lostCap(c)?d6():0;commit(S.got?'Ended turn':`Collected ${inc(c)} IPCs${wb?` plus ${wb} from war bonds`:''} and ended turn`,()=>{if(!S.got)S.ipc[c]=(+S.ipc[c]||0)+inc(c)+wb;S.phase=0;S.got=0;S.obj={};S.placed={};S.mv={};S.off={};S.bt=null;S.o0=cl(S.own);S.turn++;if(S.turn>5){S.turn=0;S.round++}})}dl=ds=null;tabFor()};
 $('undo').onclick=()=>{const o=undo.pop();if(!o)return;S=keep(JSON.parse(o));pick=null;stamp();draw()};
 $('bx').onclick=()=>{pick=null;draw()};addEventListener('keydown',e=>{if(e.key==='Escape'&&pick){pick=null;draw()}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('undo').click()}});
 const invite=async b=>{const t=`Join my Axis & Allies board: ${location.href.split('#')[0]}\nGame code: ${who.code}`,o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Code: '+who.code}setTimeout(()=>b.textContent=o,2500)};$('iv').onclick=e=>invite(e.target);$('iv2').onclick=()=>{lbo=!lbo;lobby()};
