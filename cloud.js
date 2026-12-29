@@ -28,21 +28,31 @@ window.Cloud = {
       const d = waiting;
       try { await put(d); if (waiting === d) waiting = null; } catch {}
     }, 4000);
-    let es;
+    let es, ended = false, retry;
     return {
       async set(d) { waiting = null; try { await put(d); } catch (e) { waiting = d; throw e; } },
-      onSnapshot(next, fail) {
-        es = new EventSource(at);
-        const on = e => {
-          const m = JSON.parse(e.data);
-          if (m.path === '/') seen = m.data; else if (m.data && seen) seen = { ...seen, [m.path.slice(1)]: m.data };
-          next(seen && seen.json ? seen : null);
+      // Reopens the stream after a dropped connection. state(false) means it is currently down.
+      onSnapshot(next, fail, state) {
+        const start = () => {
+          clearTimeout(retry);
+          es?.close();
+          es = new EventSource(at);
+          const on = e => {
+            const m = JSON.parse(e.data);
+            if (m.path === '/') seen = m.data; else if (m.data && seen) seen = { ...seen, [m.path.slice(1)]: m.data };
+            next(seen && seen.json ? seen : null);
+          };
+          es.addEventListener('put', on);
+          es.addEventListener('patch', on);
+          es.addEventListener('cancel', () => fail(new Error('read refused')));
+          es.onerror = () => { if (ended) return; state(false); if (es.readyState === 2) { clearTimeout(retry); retry = setTimeout(start, 3000); } };
         };
-        es.addEventListener('put', on);
-        es.addEventListener('patch', on);
-        es.addEventListener('cancel', () => fail(new Error('read refused')));
+        start();
+        this.wake = () => { if (!ended && document.visibilityState === 'visible') start(); };
+        document.addEventListener('visibilitychange', this.wake);
+        addEventListener('online', this.wake);
       },
-      close() { clearInterval(timer); es?.close(); }
+      close() { ended = true; clearInterval(timer); clearTimeout(retry); es?.close(); document.removeEventListener('visibilitychange', this.wake); removeEventListener('online', this.wake); }
     };
   }
 };
