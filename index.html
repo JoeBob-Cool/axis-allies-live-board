@@ -93,9 +93,9 @@ aside{width:auto;border:0;flex:1}#ban{display:none}
 <dialog id="no"><h2 id="nh"></h2><p id="nm"></p><div class="row"><button class="go" id="nn">OK</button><button id="ny"></button></div></dialog>
 <dialog id="bb"><div id="bi"></div></dialog><dialog id="hm"><h2 id="ht"></h2><div class="dst" id="hb" style="margin-top:14px"></div><button id="hx">Cancel</button></dialog><dialog id="dlg"><h2>Start a game</h2><p class="dim">This replaces the current board for everyone. Players keep their countries. Copy a backup first if you want to keep this game.</p><button class="big" data-s="1941"><b>Spring 1941</b>Germany goes first. Axis hold 6 victory cities, Allies 12.</button><button class="big" data-s="1942"><b>Spring 1942</b>Japan goes first. Axis hold 8 victory cities, Allies 10.</button><button id="dc">Cancel</button></dialog>
 <dialog id="rd2"><h2>Restore a backup</h2><p class="dim">Paste the text from Copy backup. This replaces the current board.</p><textarea id="rt" aria-label="Backup text"></textarea><p id="re" role="alert"></p><div class="row"><button class="go" id="ro">Restore</button><button id="rc">Cancel</button></div></dialog>
-<script src="config.js?v=18"></script>
-<script src="cloud.js?v=18"></script>
-<script src="map.js?v=18"></script>
+<script src="config.js?v=19"></script>
+<script src="cloud.js?v=19"></script>
+<script src="map.js?v=19"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JSON.stringify,cl=o=>JSON.parse(J(o));
@@ -236,7 +236,9 @@ const CH=[['art','rok','par','ifp','bon','mec'],['sub','jet','shp','rad','lra','
 // which pieces each tech changes, for the small purple star
 const SEA=UK.filter(k=>U[k][6]==='s'),TA={art:['artillery'],rok:['aaGun'],par:['bomber','infantry'],ifp:['factory'],bon:[],mec:['infantry'],sub:['submarine'],jet:['fighter'],shp:SEA,rad:['aaGun'],lra:['fighter','bomber'],hvy:['bomber']};
 const starOf=(p,k)=>S&&techOn()?(S.tech?.[p]||[]).filter(x=>TA[x]?.includes(k)):[];
-const tipOf=(p,k)=>k==='bon'?[['War bonds',TC.bon[1]]]:starOf(p,k).map(x=>[TC[x][0],x==='shp'?`Costs ${SHIP[k]} instead of ${U[k][2]}.`:TC[x][1]]);
+// on the map, only tech that changes attacking or moving gets a star
+const ACT=['art','rok','par','mec','sub','jet','lra','hvy'],mapStar=(p,k)=>starOf(p,k).filter(x=>ACT.includes(x));
+const tipOf=(p,k,m)=>k==='bon'?[['War bonds',TC.bon[1]]]:(m?mapStar:starOf)(p,k).map(x=>[TC[x][0],x==='shp'?`Costs ${SHIP[k]} instead of ${U[k][2]}.`:TC[x][1]]);
 const starPts=(x,y,R)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?R*.45:R;return(x+q*Math.cos(a)).toFixed(1)+','+(y+q*Math.sin(a)).toFixed(1)}).join(' ');
 const STAR=`<svg class="st" viewBox="0 0 12 12" aria-hidden="true"><polygon points="${starPts(6,6.4,5.2)}"/></svg>`;
 const techOn=()=>S.tech0!==0,tc=(p,x)=>techOn()&&!!S.tech?.[p]?.includes(x);
@@ -322,7 +324,7 @@ function drop(g,t){if(!t||T[t].x||t===g.t){draw();return}const n=S.u[g.t]?.[g.p]
  $('hb').onclick=e=>{const q=e.target.dataset.q;if(q)go(+q)};$('hm').showModal()}}
 const aoT=()=>$('ao').textContent=showAr?'Arrows: on':'Arrows: off';aoT();$('ao').onclick=()=>{showAr=!showAr;try{localStorage.setItem('aa-arrows',showAr?'1':'0')}catch{}aoT();draw()};
 // tiny note on hovering a star, mouse only
-addEventListener('pointermove',e=>{const q=$('stip'),h=e.pointerType==='mouse'&&!e.buttons&&e.target.closest?.('[data-st]');if(!h||!S){q.hidden=true;return}const[p,k]=h.dataset.st.split(','),l=tipOf(p,k);if(!l.length){q.hidden=true;return}
+addEventListener('pointermove',e=>{const q=$('stip'),h=e.pointerType==='mouse'&&!e.buttons&&e.target.closest?.('[data-st]');if(!h||!S){q.hidden=true;return}const[p,k,m1]=h.dataset.st.split(','),l=tipOf(p,k,m1);if(!l.length){q.hidden=true;return}
  const host=document.querySelector('dialog[open]')||document.body;if(q.parentNode!==host)host.append(q);const m=l.map(x=>`<b>${x[0]}</b>${x[1]}`).join('');if(q.dataset.m!==m){q.dataset.m=m;q.innerHTML=m}q.hidden=false;const w=q.offsetWidth,t=q.offsetHeight;q.style.left=Math.min(e.clientX+10,innerWidth-w-6)+'px';q.style.top=(e.clientY+14+t>innerHeight?e.clientY-t-8:e.clientY+14)+'px'});
 for(const x of['pointerdown','blur'])addEventListener(x,()=>{$('stip').hidden=true});
 $('hx').onclick=()=>{$('hm').close();draw()};
@@ -358,7 +360,7 @@ function draw(){if(!S)return;LC={};const cb=!!S.cb;if(document.documentElement.c
  const can=new Set(S.phase===4?spots():[]);for(const t of TK){const e=path[t];if(!T[t].w)e.style.fill=T[t].x?(cb?'#3d4240':'#7d8480'):S.own[t]?P[S.own[t]][1]:'#dcd8cc';e.setAttribute('class',(T[t].w?'w ':'')+(near.has(t)&&!T[t].x?'near ':'')+(S.phase===4&&!pick&&S.pool[cur()]&&can.has(t)?'can ':'')+(foes(t)?'fight ':t===S.last?'last ':'')+(t===sel?'sel':''))}
  for(const t of[...can,...TK.filter(foes),S.last,...near,sel])if(t&&path[t]&&!T[t].w)$('ter').append(path[t]);
  const gl=glow();let h='';for(const t in S.u){const fi={};let i=0;const q=T[t].p.length?T[t].p:[[T[t].c[0]-24,T[t].c[1]-24]];for(const p of PK)for(const k of UK){const n=S.u[t][p]?.[k];if(!n)continue;const fz=S.fin?.t===t,o=i-q.length;if(fz){fi[side(p)]??=0}const b=fz?(()=>{const j=fi[side(p)]++,s1=side(p)==='x'?-1:1;return[T[t].c[0]-24+s1*(52+(j/8|0)*46),T[t].c[1]-190+j%8*46]})():i<q.length?q[i]:[q[q.length-1][0]+(o%4+1)*34,q[q.length-1][1]+(o>>2)*30];i++;
-  h+=`<svg x="${b[0]}" y="${b[1]}" width="48" height="48" viewBox="${54*UK.indexOf(k)} ${54*ROW[p]} 54 54">${gl[t+p+k]?`<rect class="gl ${gl[t+p+k]}" x="${54*UK.indexOf(k)+1}" y="${54*ROW[p]+1}" width="52" height="52" rx="12"/>`:''}<rect data-t="${t}" data-up="${p}" data-uk="${k}" x="${54*UK.indexOf(k)}" y="${54*ROW[p]}" width="54" height="54" class="${pick&&pick.src===t&&pick.p===p&&pick.i[k]?'pk':''}"/><image href="units.png" width="702" height="378"/></svg>`+(n>1?`<text x="${b[0]+48}" y="${b[1]+46}">${n}</text>`:'')+(starOf(p,k).length?`<polygon class="st" points="${starPts(b[0]+6,b[1]+7,6.5)}"/><circle class="sh" data-st="${p},${k}" data-t="${t}" data-up="${p}" data-uk="${k}" cx="${b[0]+6}" cy="${b[1]+7}" r="10"/>`:'')+(cb&&S.own[t]!==p?`<text class="ab" x="${b[0]+(starOf(p,k).length?14:2)}" y="${b[1]+13}">${AB[p]}</text>`:'')}}
+  h+=`<svg x="${b[0]}" y="${b[1]}" width="48" height="48" viewBox="${54*UK.indexOf(k)} ${54*ROW[p]} 54 54">${gl[t+p+k]?`<rect class="gl ${gl[t+p+k]}" x="${54*UK.indexOf(k)+1}" y="${54*ROW[p]+1}" width="52" height="52" rx="12"/>`:''}<rect data-t="${t}" data-up="${p}" data-uk="${k}" x="${54*UK.indexOf(k)}" y="${54*ROW[p]}" width="54" height="54" class="${pick&&pick.src===t&&pick.p===p&&pick.i[k]?'pk':''}"/><image href="units.png" width="702" height="378"/></svg>`+(n>1?`<text x="${b[0]+48}" y="${b[1]+46}">${n}</text>`:'')+(mapStar(p,k).length?`<polygon class="st" points="${starPts(b[0]+6,b[1]+7,6.5)}"/><circle class="sh" data-st="${p},${k},m" data-t="${t}" data-up="${p}" data-uk="${k}" cx="${b[0]+6}" cy="${b[1]+7}" r="10"/>`:'')+(cb&&S.own[t]!==p?`<text class="ab" x="${b[0]+(mapStar(p,k).length?14:2)}" y="${b[1]+13}">${AB[p]}</text>`:'')}}
  $('uni').innerHTML=h;arrows();
  const c=cur(),or=SC[S.sc].order;$('rd').textContent=S.sc+', round '+S.round;
  $('pow').innerHTML=or.map((p,i)=>`<span class="${i===S.turn?'on':''}" style="background:${P[p][1]};color:#111">${innerWidth>820?i+1+'. ':''}${P[p][0]}</span>`).join('');
