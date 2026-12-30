@@ -39,7 +39,7 @@ aside section{padding:12px 14px;border-bottom:1px solid var(--line)}
 .u{display:grid;grid-template-columns:minmax(0,1fr) auto 38px 38px;gap:4px;margin:4px 0}
 .u .m{display:flex;align-items:center;gap:6px;text-align:left;padding:1px 6px;line-height:1.15}.u .m small{display:block;color:var(--dim);font-size:13px}
 .u.pk .m{background:#fff0ad;border-color:#c79a00}.u .n{font-size:20px;font-weight:700;padding:0}
-.ic{width:38px;height:38px;flex:none;background-image:url(units.png);background-size:494px 266px}
+.ic{position:relative}svg.st{position:absolute;left:-1px;top:-1px;width:11px;height:11px;overflow:visible}.st polygon,polygon.st{fill:#7b2ff2;stroke:#fff;stroke-width:1.6;paint-order:stroke;pointer-events:none}.ic{width:38px;height:38px;flex:none;background-image:url(units.png);background-size:494px 266px}
 .step{background:var(--head);color:#fff;margin:-12px -14px 10px;padding:12px 14px}.step p{color:#dbe5e1;margin:5px 0 0;font-size:15px}
 .cart{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px;font-weight:700;margin:4px 0}
 .buy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.buy>div{border:1px solid #aab4b0;border-radius:6px;text-align:center;padding:3px;font-size:14px;line-height:1.15}.buy>div.on{background:#fff0ad;border-color:#c79a00}.buy .ic{margin:auto;display:block}.buy .q{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;margin-top:3px}.buy .q button{padding:0;font-size:20px;min-height:36px}.buy .q b{font-size:19px}
@@ -92,9 +92,9 @@ aside{width:auto;border:0;flex:1}#ban{display:none}
 <dialog id="no"><h2 id="nh"></h2><p id="nm"></p><div class="row"><button class="go" id="nn">OK</button><button id="ny"></button></div></dialog>
 <dialog id="bb"><div id="bi"></div></dialog><dialog id="hm"><h2 id="ht"></h2><div class="dst" id="hb" style="margin-top:14px"></div><button id="hx">Cancel</button></dialog><dialog id="dlg"><h2>Start a game</h2><p class="dim">This replaces the current board for everyone. Players keep their countries. Copy a backup first if you want to keep this game.</p><button class="big" data-s="1941"><b>Spring 1941</b>Germany goes first. Axis hold 6 victory cities, Allies 12.</button><button class="big" data-s="1942"><b>Spring 1942</b>Japan goes first. Axis hold 8 victory cities, Allies 10.</button><button id="dc">Cancel</button></dialog>
 <dialog id="rd2"><h2>Restore a backup</h2><p class="dim">Paste the text from Copy backup. This replaces the current board.</p><textarea id="rt" aria-label="Backup text"></textarea><p id="re" role="alert"></p><div class="row"><button class="go" id="ro">Restore</button><button id="rc">Cancel</button></div></dialog>
-<script src="config.js?v=15"></script>
-<script src="cloud.js?v=15"></script>
-<script src="map.js?v=15"></script>
+<script src="config.js?v=16"></script>
+<script src="cloud.js?v=16"></script>
+<script src="map.js?v=16"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JSON.stringify,cl=o=>JSON.parse(J(o));
@@ -232,6 +232,11 @@ const noUI=c=>!noOn()?'<p class="dim">National objectives are off. A game master
 const TC={art:['Advanced artillery','Each artillery supports two infantry.'],rok:['Rockets','Each AA gun can hit a factory within 3 spaces in step 3.'],par:['Paratroopers','A bomber can carry one infantry in combat moves. Pick both together.'],ifp:['Increased factory production','Factories worth 3 or more build 2 extra units, and repairs cost half.'],bon:['War bonds','Rolls one die for extra IPCs at the end of each turn.'],mec:['Mechanized infantry','Infantry can move 2 spaces when moved together with a tank.'],
 sub:['Super submarines','Submarines attack at 3.'],jet:['Jet fighters','Fighters attack at 4.'],shp:['Improved shipyards','Ships cost less.'],rad:['Radar','AA guns hit on 1 or 2.'],lra:['Long-range aircraft','Fighters move 6 and bombers move 8.'],hvy:['Heavy bombers','Bombers roll two dice and keep the best.']};
 const CH=[['art','rok','par','ifp','bon','mec'],['sub','jet','shp','rad','lra','hvy']],SHIP={battleship:17,carrier:11,cruiser:10,destroyer:7,transport:6,submarine:5};
+// which pieces each tech changes, for the small purple star
+const SEA=UK.filter(k=>U[k][6]==='s'),TA={art:['artillery'],rok:['aaGun'],par:['bomber','infantry'],ifp:['factory'],bon:[],mec:['infantry'],sub:['submarine'],jet:['fighter'],shp:SEA,rad:['aaGun'],lra:['fighter','bomber'],hvy:['bomber']};
+const starOf=(p,k)=>S&&techOn()?(S.tech?.[p]||[]).filter(x=>TA[x]?.includes(k)).map(x=>TC[x][0]):[];
+const starPts=(x,y,R)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?R*.45:R;return(x+q*Math.cos(a)).toFixed(1)+','+(y+q*Math.sin(a)).toFixed(1)}).join(' ');
+const STAR=`<svg class="st" viewBox="0 0 12 12" aria-hidden="true"><polygon points="${starPts(6,6.4,5.2)}"/></svg>`;
 const techOn=()=>S.tech0!==0,tc=(p,x)=>techOn()&&!!S.tech?.[p]?.includes(x);
 const cost=(p,k)=>tc(p,'shp')&&SHIP[k]||U[k][2];
 const atk=(p,k)=>k==='submarine'&&tc(p,'sub')?3:k==='fighter'&&tc(p,'jet')?4:U[k][3];
@@ -340,14 +345,14 @@ function move(src,p,i,t,force){
 const goTo=t=>{sel=t;const c=T[t].c;fit(c[0]-350,c[1]-250,700,500);draw()};
 $('find').addEventListener('change',e=>{const v=e.target.value.trim().toLowerCase();if(!v)return;const t=TK.find(t=>!T[t].x&&nm(t).toLowerCase()===v)||TK.find(t=>!T[t].x&&nm(t).toLowerCase().includes(v));if(t){goTo(t);e.target.value=''}});
 $('zoom').onclick=e=>{const d=e.target.dataset;if(d.z)zoom(+d.z);if(d.v)fit(...d.v.split(',').map(Number))};
-const ico=(p,k)=>`<span class="ic" style="background-position:${-38*UK.indexOf(k)}px ${-38*ROW[p]}px"></span>`;
+const ico=(p,k)=>`<span class="ic" style="background-position:${-38*UK.indexOf(k)}px ${-38*ROW[p]}px"${starOf(p,k).length?` title="${starOf(p,k).join(', ')}">${STAR}`:'>'}</span>`;
 const tag=p=>`<span class="tag" style="background:${P[p][1]};color:#111">${P[p][0]}</span>`;
 function draw(){if(!S)return;LC={};const cb=!!S.cb;if(document.documentElement.classList.contains('cb')!==cb){document.documentElement.classList.toggle('cb',cb);for(const k in P)P[k][1]=(cb?CB:NORM)[k];logH=lh='';techList.h=''}$('ru').hidden=$('ng').hidden=$('rs').hidden=!gm();const f=document.activeElement?.dataset?.k;
  const near=pick&&pick.src!=='@'?new Set(rulesOn()?legal(pick.src,pick.p,pick.i):T[pick.src].a):new Set();NR=near;
  const can=new Set(S.phase===4?spots():[]);for(const t of TK){const e=path[t];if(!T[t].w)e.style.fill=T[t].x?(cb?'#3d4240':'#7d8480'):S.own[t]?P[S.own[t]][1]:'#dcd8cc';e.setAttribute('class',(T[t].w?'w ':'')+(near.has(t)&&!T[t].x?'near ':'')+(S.phase===4&&!pick&&S.pool[cur()]&&can.has(t)?'can ':'')+(foes(t)?'fight ':t===S.last?'last ':'')+(t===sel?'sel':''))}
  for(const t of[...can,...TK.filter(foes),S.last,...near,sel])if(t&&path[t]&&!T[t].w)$('ter').append(path[t]);
  const gl=glow();let h='';for(const t in S.u){let i=0;const q=T[t].p.length?T[t].p:[[T[t].c[0]-24,T[t].c[1]-24]];for(const p of PK)for(const k of UK){const n=S.u[t][p]?.[k];if(!n)continue;const o=i-q.length,b=i<q.length?q[i]:[q[q.length-1][0]+(o%4+1)*34,q[q.length-1][1]+(o>>2)*30];i++;
-  h+=`<svg x="${b[0]}" y="${b[1]}" width="48" height="48" viewBox="${54*UK.indexOf(k)} ${54*ROW[p]} 54 54">${gl[t+p+k]?`<rect class="gl ${gl[t+p+k]}" x="${54*UK.indexOf(k)+1}" y="${54*ROW[p]+1}" width="52" height="52" rx="12"/>`:''}<rect data-t="${t}" data-up="${p}" data-uk="${k}" x="${54*UK.indexOf(k)}" y="${54*ROW[p]}" width="54" height="54" class="${pick&&pick.src===t&&pick.p===p&&pick.i[k]?'pk':''}"/><image href="units.png" width="702" height="378"/></svg>`+(n>1?`<text x="${b[0]+48}" y="${b[1]+46}">${n}</text>`:'')+(cb&&S.own[t]!==p?`<text class="ab" x="${b[0]+2}" y="${b[1]+13}">${AB[p]}</text>`:'')}}
+  h+=`<svg x="${b[0]}" y="${b[1]}" width="48" height="48" viewBox="${54*UK.indexOf(k)} ${54*ROW[p]} 54 54">${gl[t+p+k]?`<rect class="gl ${gl[t+p+k]}" x="${54*UK.indexOf(k)+1}" y="${54*ROW[p]+1}" width="52" height="52" rx="12"/>`:''}<rect data-t="${t}" data-up="${p}" data-uk="${k}" x="${54*UK.indexOf(k)}" y="${54*ROW[p]}" width="54" height="54" class="${pick&&pick.src===t&&pick.p===p&&pick.i[k]?'pk':''}"/><image href="units.png" width="702" height="378"/></svg>`+(n>1?`<text x="${b[0]+48}" y="${b[1]+46}">${n}</text>`:'')+(starOf(p,k).length?`<polygon class="st" points="${starPts(b[0]+6,b[1]+7,6.5)}"/>`:'')+(cb&&S.own[t]!==p?`<text class="ab" x="${b[0]+(starOf(p,k).length?14:2)}" y="${b[1]+13}">${AB[p]}</text>`:'')}}
  $('uni').innerHTML=h;arrows();
  const c=cur(),or=SC[S.sc].order;$('rd').textContent=S.sc+', round '+S.round;
  $('pow').innerHTML=or.map((p,i)=>`<span class="${i===S.turn?'on':''}" style="background:${P[p][1]};color:#111">${innerWidth>820?i+1+'. ':''}${P[p][0]}</span>`).join('');
@@ -357,7 +362,7 @@ function draw(){if(!S)return;LC={};const cb=!!S.cb;if(document.documentElement.c
  let x=0,a=0;for(const t of TK)if(T[t].vc)side(S.own[t])==='x'?x++:a++;$('vc').textContent=`Victory cities: Axis ${x}, Allies ${a}`;
  const l0=S.log[0];$('last').hidden=!l0||!!pick;if(l0)$('last').textContent='Latest: '+l0.m;$('ban').hidden=!pick;if(pick)$('bt').textContent=`${say(pick.i)} ${pick.src==='@'?'to place':'leaving '+nm(pick.src)}. Click more units to add them, then click where they go.`;
  terr();turn(c);quick(c);board();lobby();$('dr').innerHTML=roller();techList();
- $('mo').innerHTML=`<table><tr><th>Power</th><th>IPCs in hand</th><th>Income</th></tr>${PK.filter(p=>p!=='C').map(p=>`<tr><td>${tag(p)}</td><td><input type="number" min="0" data-ipc="${p}" data-k="ipc${p}" value="${+S.ipc[p]||0}" ${gm()?'':'disabled'} aria-label="${P[p][0]} IPCs"></td><td>${inc(p)}${bonus(p)?` <b>+${bonus(p)}</b>`:''}</td></tr>`).join('')}</table>`;
+ $('mo').innerHTML=`<table><tr><th>Power</th><th>IPCs in hand</th><th>Income</th></tr>${PK.filter(p=>p!=='C').map(p=>`<tr><td>${tag(p)}</td><td><input type="number" min="0" data-ipc="${p}" data-k="ipc${p}" value="${+S.ipc[p]||0}" ${gm()?'':'disabled'} aria-label="${P[p][0]} IPCs"></td><td>${tc(p,'bon')?`<span title="War bonds" style="position:relative;padding-left:13px">${STAR}</span>`:''}${inc(p)}${bonus(p)?` <b>+${bonus(p)}</b>`:''}</td></tr>`).join('')}</table>`;
  if(document.activeElement!==$('notes'))$('notes').value=S.notes||'';
  logs();
  if(f)document.querySelector(`[data-k="${f}"]`)?.focus()}
